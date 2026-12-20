@@ -1,24 +1,14 @@
 <!DOCTYPE html>
-<html lang="kn" class="scroll-smooth">
+<html lang="kn">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>ವೈಯಕ್ತಿಕ ಅಧ್ಯಯನ ಆಪ್ | Personal Study Tracker</title>
-
-  <!-- Mobile Web App & PWA Meta Tags -->
-  <meta name="theme-color" content="#4f46e5" id="metaThemeColor" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="ಅಧ್ಯಯನ ಆಪ್" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="description" content="Personal offline-capable study tracker, PDF links, Pomodoro timer & spaced-repetition flashcards in Kannada." />
-
-  <!-- Fonts: Noto Sans Kannada + Inter -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mission 65+ | ಕನ್ನಡ ಅಧ್ಯಯನ ಟ್ರ್ಯಾಕರ್</title>
+  <!-- Google Fonts: Noto Sans Kannada -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Kannada:wght@400;500;600;700&display=swap" rel="stylesheet" />
-
-  <!-- Tailwind CSS -->
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Kannada:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS via CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -26,1071 +16,870 @@
       theme: {
         extend: {
           fontFamily: {
-            sans: ['"Noto Sans Kannada"', 'Inter', 'system-ui', 'sans-serif'],
+            sans: ['"Noto Sans Kannada"', 'system-ui', 'sans-serif'],
           },
           colors: {
-            primary: {
+            brand: {
               50: '#eef2ff',
               100: '#e0e7ff',
-              200: '#c7d2fe',
-              300: '#a5b4fc',
-              400: '#818cf8',
-              500: '#6366f1',
-              600: '#4f46e5',
-              700: '#4338ca',
-              800: '#3730a3',
-              900: '#312e81',
+              500: '#4f46e5',
+              600: '#4338ca',
+              700: '#3730a3',
+              900: '#1e1b4b',
             }
           }
         }
       }
     };
   </script>
-
   <style>
-    /* Custom utilities for 3D Flashcard Flip and smooth mobile experience */
     body {
-      font-family: 'Noto Sans Kannada', 'Inter', system-ui, sans-serif;
+      font-family: 'Noto Sans Kannada', system-ui, sans-serif;
       -webkit-tap-highlight-color: transparent;
     }
+    /* Custom scrollbar hiding for filter pills */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-    .perspective-1000 {
-      perspective: 1000px;
-    }
-
-    .transform-style-3d {
+    /* Flashcard 3D flip effect */
+    .perspective { perspective: 1000px; }
+    .flip-inner {
+      transition: transform 0.55s;
       transform-style: preserve-3d;
-      transition: transform 0.55s cubic-bezier(0.23, 1, 0.32, 1);
     }
-
-    .backface-hidden {
+    .flipped .flip-inner { transform: rotateY(180deg); }
+    .flip-front, .flip-back {
       backface-visibility: hidden;
       -webkit-backface-visibility: hidden;
     }
+    .flip-back { transform: rotateY(180deg); }
 
-    .rotate-y-180 {
-      transform: rotateY(180deg);
-    }
-
-    /* Circular Timer Ring Transition */
-    .timer-ring-circle {
-      transition: stroke-dashoffset 0.5s linear;
-      transform: rotate(-90deg);
-      transform-origin: 50% 50%;
-    }
-
-    /* Hide scrollbar on horizontal filter chips */
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
-    }
-
-    /* Safe area padding for bottom nav on modern phones */
-    .pb-safe {
-      padding-bottom: max(0.65rem, env(safe-area-inset-bottom));
-    }
-
-    /* Fade-in animation for tab switching */
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    .tab-animate {
-      animation: fadeIn 0.22s ease-out;
+    /* Clean Print / PDF styling */
+    @media print {
+      header, nav, .no-print, #reader-toolbar, #reader-footer {
+        display: none !important;
+      }
+      body, #app-container, #reader-view {
+        background: #ffffff !important;
+        color: #000000 !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        height: auto !important;
+        overflow: visible !important;
+      }
+      .print-box {
+        border: 1px solid #cbd5e1 !important;
+        box-shadow: none !important;
+        break-inside: avoid;
+      }
     }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200 selection:bg-indigo-200 dark:selection:bg-indigo-900">
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200">
 
-  <!-- ==================== HEADER ==================== -->
-  <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800">
-    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between">
+  <!-- Main App Container -->
+  <div id="app-container" class="max-w-lg mx-auto min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950 shadow-xl relative pb-24">
+
+    <!-- Top Header -->
+    <header class="sticky top-0 z-30 bg-indigo-900 text-white px-4 py-3.5 shadow-md flex items-center justify-between">
       <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-indigo-500 flex items-center justify-center text-white shadow-sm shadow-indigo-500/30">
-          <!-- Book SVG icon -->
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-          </svg>
+        <div class="w-9 h-9 rounded-xl bg-amber-400 text-indigo-950 flex items-center justify-center font-extrabold text-lg shadow">
+          ಕ
         </div>
         <div>
-          <h1 class="text-base sm:text-lg font-bold leading-tight text-slate-900 dark:text-white">ಅಧ್ಯಯನ ಆಪ್</h1>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-none mt-0.5">Personal Study Tracker</p>
+          <h1 class="text-base font-bold leading-tight">Mission 65+</h1>
+          <p class="text-[11px] text-indigo-200 leading-tight">ಕನ್ನಡ ಅಧ್ಯಯನ ಟ್ರ್ಯಾಕರ್</p>
         </div>
       </div>
-
-      <div class="flex items-center gap-1.5">
-        <!-- Streak badge in header -->
-        <div class="flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-50 dark:bg-amber-950/50 border border-amber-200/70 dark:border-amber-800/60 text-amber-700 dark:text-amber-400 text-xs font-semibold mr-1" title="Daily Study Streak">
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-amber-500" viewBox="0 0 20 20" fill="currentColor">
-            <path fill-rule="evenodd" d="M12.395 2.553a1 1 0 00-1.45-.385c-.345.23-.614.558-.822.88-.214.33-.403.713-.57 1.116-.334.804-.614 1.768-.84 2.734a31.365 31.365 0 00-.613 3.58 2.64 2.64 0 01-.945-1.067c-.328-.68-.398-1.534-.398-2.654A1 1 0 005.05 6.05 6.981 6.981 0 003 11a7 7 0 1011.95-4.95c-.592-.591-.98-.985-1.348-1.467-.363-.476-.724-1.063-1.207-2.03zM12.12 15.12A3 3 0 017 13s.879.5 2.5.5c0-1 .5-4 1.25-4.5.5 1 .786 1.293 1.371 1.879A2.99 2.99 0 0113 13a2.99 2.99 0 01-.879 2.121z" clip-rule="evenodd" />
-          </svg>
-          <span id="headerStreak">0</span> ದಿನ
+      <div class="flex items-center gap-2">
+        <!-- Streak Badge -->
+        <div class="bg-white/15 backdrop-blur px-2.5 py-1 rounded-full text-xs font-semibold flex items-center gap-1" title="ಅಧ್ಯಯನ ಸರಣಿ">
+          <span>🔥</span>
+          <span id="header-streak">1 ದಿನ</span>
         </div>
-
-        <!-- Dark/Light Mode Toggle -->
-        <button id="themeToggleBtn" onclick="toggleTheme()" class="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" aria-label="Toggle theme">
-          <svg id="iconSun" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 hidden dark:block" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
-          </svg>
-          <svg id="iconMoon" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 block dark:hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
-          </svg>
-        </button>
-
-        <!-- Settings & Backup Button -->
-        <button onclick="openSettingsModal()" class="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" aria-label="Settings and Backup">
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-          </svg>
+        <!-- Dark Mode Toggle -->
+        <button onclick="toggleDarkMode()" aria-label="ಥೀಮ್ ಬದಲಿಸಿ" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-base transition">
+          <span id="theme-icon">🌙</span>
         </button>
       </div>
+    </header>
+
+    <!-- Toast Notification Banner -->
+    <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-300">
+      ಸಂದೇಶ
     </div>
-  </header>
 
-  <!-- ==================== MAIN CONTENT ==================== -->
-  <main class="max-w-3xl mx-auto px-4 pt-4 pb-28">
+    <!-- VIEWS -->
+    <main class="flex-1 p-4 space-y-5">
 
-    <!-- ==================== TAB 1: DAILY SYLLABUS TRACKER ==================== -->
-    <section id="tab-syllabus" class="tab-content tab-animate space-y-4">
-      <!-- Progress Summary Card -->
-      <div class="bg-gradient-to-br from-indigo-600 to-indigo-700 dark:from-indigo-700 dark:to-slate-900 rounded-2xl p-5 text-white shadow-md shadow-indigo-500/20">
-        <div class="flex items-start justify-between mb-3">
-          <div>
-            <p class="text-indigo-100 text-xs font-medium">ಇಂದಿನ ಪ್ರಗತಿ (Daily Progress)</p>
-            <h2 class="text-2xl font-bold mt-0.5"><span id="syllabusPercent">0%</span> ಪೂರ್ಣ</h2>
-          </div>
-          <div class="text-right">
-            <span id="syllabusCountBadge" class="inline-block px-2.5 py-1 rounded-lg bg-white/15 backdrop-blur-sm text-xs font-semibold">0 / 0 ಟಾಪಿಕ್ಸ್</span>
-          </div>
-        </div>
-        <div class="w-full h-2.5 bg-white/20 rounded-full overflow-hidden">
-          <div id="syllabusProgressBar" class="h-full bg-white rounded-full transition-all duration-500" style="width: 0%"></div>
-        </div>
-      </div>
-
-      <!-- Add Task Form Card -->
-      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm">
-        <h3 class="text-sm font-bold text-slate-800 dark:text-slate-100 mb-3 flex items-center gap-1.5">
-          <span>+ ಹೊಸ ಅಧ್ಯಯನ ಟಾಪಿಕ್ ಸೇರಿಸಿ</span>
-          <span class="text-xs font-normal text-slate-400">(Add Topic)</span>
-        </h3>
-        <form id="taskForm" class="space-y-2.5">
-          <input id="taskTitleInput" type="text" required placeholder="ಉದಾ: ಭಾರತದ ಸಂವಿಧಾನದ ಮೂಲಭೂತ ಹಕ್ಕುಗಳು (Articles 12-35)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
-            <select id="taskSubjectSelect" class="px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
-            <select id="taskPrioritySelect" class="px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
-              <option value="high">ಅತಿ ಮುಖ್ಯ (High)</option>
-              <option value="medium" selected>ಮಧ್ಯಮ (Medium)</option>
-              <option value="low">ಸಾಮಾನ್ಯ (Low)</option>
-            </select>
-            <button type="submit" class="col-span-2 sm:col-span-1 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] text-white text-sm font-semibold transition-all shadow-sm shadow-indigo-500/20">
-              ಸೇರಿಸಿ (Add)
-            </button>
-          </div>
-        </form>
-      </div>
-
-      <!-- Filters -->
-      <div class="space-y-2">
-        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1" id="taskStatusFilters">
-          <button data-status="all" class="status-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-indigo-600 text-white whitespace-nowrap">ಎಲ್ಲಾ (All)</button>
-          <button data-status="pending" class="status-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 whitespace-nowrap">ಬಾಕಿ ಇರುವವು (Pending)</button>
-          <button data-status="completed" class="status-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 whitespace-nowrap">ಪೂರ್ಣಗೊಂಡವು (Completed)</button>
-        </div>
-        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1" id="taskSubjectFilters">
-          <!-- Subject chips rendered dynamically -->
-        </div>
-      </div>
-
-      <!-- Task List -->
-      <div id="taskList" class="space-y-2.5">
-        <!-- Tasks rendered dynamically -->
-      </div>
-    </section>
-
-    <!-- ==================== TAB 2: PDF & NOTES LINKS ==================== -->
-    <section id="tab-notes" class="tab-content hidden tab-animate space-y-4">
-      <!-- Add Note/Link Form -->
-      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm">
-        <h3 class="text-sm font-bold text-slate-800 dark:text-slate-100 mb-3 flex items-center gap-1.5">
-          <span>+ ಹೊಸ PDF / ನೋಟ್ಸ್ ಲಿಂಕ್ ಸೇರಿಸಿ</span>
-          <span class="text-xs font-normal text-slate-400">(Save Link)</span>
-        </h3>
-        <form id="linkForm" class="space-y-2.5">
-          <input id="linkTitleInput" type="text" required placeholder="ಶೀರ್ಷಿಕೆ (ಉದಾ: KPSC ಇತಿಹಾಸ ನೋಟ್ಸ್ PDF)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-          <input id="linkUrlInput" type="url" required placeholder="URL (https://drive.google.com/... ಅಥವಾ YouTube ಲಿಂಕ್)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <select id="linkSubjectSelect" class="px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
-            <input id="linkRemarkInput" type="text" placeholder="ಚಿಕ್ಕ ಟಿಪ್ಪಣಿ (ಉದಾ: ಅಧ್ಯಾಯ 1-5)" class="px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-          </div>
-          <button type="submit" class="w-full px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white text-sm font-semibold transition-all shadow-sm shadow-indigo-500/20">
-            ಲಿಂಕ್ ಉಳಿಸಿ (Save Link)
-          </button>
-        </form>
-      </div>
-
-      <!-- Search & Filter -->
-      <div class="space-y-2">
-        <div class="relative">
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-          </svg>
-          <input id="linkSearchInput" type="text" placeholder="ನೋಟ್ಸ್ / PDF ಹುಡುಕಿ (Search)..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-        </div>
-        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1" id="linkSubjectFilters">
-          <!-- Subject chips rendered dynamically -->
-        </div>
-      </div>
-
-      <!-- Links List -->
-      <div id="linksList" class="space-y-2.5">
-        <!-- Links rendered dynamically -->
-      </div>
-    </section>
-
-    <!-- ==================== TAB 3: POMODORO TIMER ==================== -->
-    <section id="tab-timer" class="tab-content hidden tab-animate space-y-5">
-      <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm text-center">
-        <!-- Mode Switcher -->
-        <div class="inline-flex p-1 rounded-2xl bg-slate-100 dark:bg-slate-800 mb-6">
-          <button data-mode="focus" class="timer-mode-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-sm transition-all">ಓದು (Focus)</button>
-          <button data-mode="short" class="timer-mode-btn px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-400 transition-all">ಚಿಕ್ಕ ವಿರಾಮ (5m)</button>
-          <button data-mode="long" class="timer-mode-btn px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-400 transition-all">ದೊಡ್ಡ ವಿರಾಮ (15m)</button>
-        </div>
-
-        <!-- Circular Countdown Ring -->
-        <div class="relative w-60 h-60 mx-auto mb-6 flex items-center justify-center">
-          <svg class="w-full h-full" viewBox="0 0 220 220">
-            <circle cx="110" cy="110" r="98" stroke="currentColor" stroke-width="10" fill="none" class="text-slate-100 dark:text-slate-800" />
-            <circle id="timerRing" cx="110" cy="110" r="98" stroke="currentColor" stroke-width="10" fill="none" stroke-linecap="round" class="timer-ring-circle text-indigo-600 dark:text-indigo-400" stroke-dasharray="615.75" stroke-dashoffset="0" />
-          </svg>
-          <div class="absolute inset-0 flex flex-col items-center justify-center">
-            <span id="timerDisplay" class="text-5xl font-bold tracking-tight text-slate-900 dark:text-white tabular-nums">25:00</span>
-            <span id="timerModeLabel" class="text-xs font-medium text-slate-500 dark:text-slate-400 mt-1.5">ಏಕಾಗ್ರತೆಯ ಸಮಯ</span>
-          </div>
-        </div>
-
-        <!-- Controls -->
-        <div class="flex items-center justify-center gap-3 mb-6">
-          <button id="timerStartBtn" onclick="toggleTimer()" class="px-8 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-semibold text-sm shadow-md shadow-indigo-500/25 transition-all min-w-[140px]">
-            ಪ್ರಾರಂಭಿಸಿ (Start)
-          </button>
-          <button onclick="resetTimer()" class="p-3 rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors" title="Reset Timer">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-            </svg>
-          </button>
-        </div>
-
-        <!-- Today's Stats -->
-        <div class="grid grid-cols-2 gap-3 pt-5 border-t border-slate-100 dark:border-slate-800">
-          <div class="bg-slate-50 dark:bg-slate-800/60 rounded-2xl p-3.5">
-            <p class="text-[11px] text-slate-500 dark:text-slate-400">ಇಂದಿನ ಸೆಷನ್‌ಗಳು</p>
-            <p id="timerSessionsToday" class="text-2xl font-bold text-indigo-600 dark:text-indigo-400 mt-0.5">0</p>
-          </div>
-          <div class="bg-slate-50 dark:bg-slate-800/60 rounded-2xl p-3.5">
-            <p class="text-[11px] text-slate-500 dark:text-slate-400">ಒಟ್ಟು ಓದಿದ ನಿಮಿಷಗಳು</p>
-            <p id="timerMinutesToday" class="text-2xl font-bold text-emerald-600 dark:text-emerald-400 mt-0.5">0</p>
-          </div>
-        </div>
-      </div>
-
-      <!-- Custom Duration Settings -->
-      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm">
-        <h3 class="text-xs font-bold text-slate-700 dark:text-slate-300 mb-3">ಟೈಮರ್ ಅವಧಿ ಬದಲಾಯಿಸಿ (Customize Minutes)</h3>
-        <div class="grid grid-cols-3 gap-2.5 text-center">
-          <div>
-            <label class="block text-[11px] text-slate-500 mb-1">ಓದು (Focus)</label>
-            <input id="customFocusMin" type="number" min="1" max="120" value="25" onchange="updateCustomDurations()" class="w-full px-2 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-center text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-          </div>
-          <div>
-            <label class="block text-[11px] text-slate-500 mb-1">ಚಿಕ್ಕ ವಿರಾಮ</label>
-            <input id="customShortMin" type="number" min="1" max="30" value="5" onchange="updateCustomDurations()" class="w-full px-2 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-center text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-          </div>
-          <div>
-            <label class="block text-[11px] text-slate-500 mb-1">ದೊಡ್ಡ ವಿರಾಮ</label>
-            <input id="customLongMin" type="number" min="5" max="60" value="15" onchange="updateCustomDurations()" class="w-full px-2 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-center text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== TAB 4: SPACED-REPETITION FLASHCARDS ==================== -->
-    <section id="tab-flashcards" class="tab-content hidden tab-animate space-y-4">
-      <!-- Top Bar: Deck Selector & Due Count -->
-      <div class="flex items-center justify-between gap-2 flex-wrap">
-        <select id="fcDeckSelect" onchange="renderFlashcards()" class="flex-1 min-w-[160px] px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500">
-          <!-- Options populated dynamically -->
-        </select>
-        <div class="flex items-center gap-2">
-          <span class="px-3 py-2 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200/70 dark:border-rose-900/60 text-rose-700 dark:text-rose-400 text-xs font-bold">
-            ಇಂದು ಓದಲು: <span id="fcDueCount">0</span>
-          </span>
-          <button onclick="openAddCardModal()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition-colors">
-            + ಕಾರ್ಡ್ ಸೇರಿಸಿ
-          </button>
-        </div>
-      </div>
-
-      <!-- 3D Flashcard Review Stage -->
-      <div id="fcStage" class="space-y-4">
-        <div class="perspective-1000 w-full">
-          <div id="fcCardInner" onclick="flipFlashcard()" class="transform-style-3d relative w-full min-h-[260px] sm:min-h-[280px] cursor-pointer">
-            <!-- Front Side -->
-            <div class="backface-hidden absolute inset-0 bg-white dark:bg-slate-900 rounded-3xl p-6 border-2 border-indigo-100 dark:border-slate-800 shadow-sm flex flex-col justify-between">
-              <div class="flex items-center justify-between">
-                <span id="fcCardSubject" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400">ವಿಷಯ</span>
-                <span class="text-[11px] text-slate-400">ಪ್ರಶ್ನೆ (Front)</span>
-              </div>
-              <p id="fcCardFront" class="text-lg sm:text-xl font-bold text-center text-slate-800 dark:text-slate-100 my-4 leading-relaxed"></p>
-              <p class="text-center text-xs text-slate-400">ಉತ್ತರ ನೋಡಲು ಕಾರ್ಡ್ ಮೇಲೆ ಟ್ಯಾಪ್ ಮಾಡಿ 👆</p>
+      <!-- 1. HOME / DASHBOARD VIEW -->
+      <section id="view-home" class="space-y-4">
+        <!-- Hero Countdown Card -->
+        <div class="rounded-2xl bg-gradient-to-br from-indigo-700 via-indigo-800 to-purple-900 text-white p-5 shadow-lg relative overflow-hidden">
+          <div class="flex justify-between items-start mb-4">
+            <div>
+              <span class="inline-block text-[11px] font-semibold bg-amber-400 text-indigo-950 px-2.5 py-0.5 rounded-full mb-1.5">
+                ಪರೀಕ್ಷೆ: 08/01/2027
+              </span>
+              <h2 class="text-xl font-extrabold">ಕನ್ನಡ ಗುರಿ 65+</h2>
             </div>
+            <div class="text-right bg-white/15 rounded-xl px-3 py-2 backdrop-blur">
+              <div id="countdown-days" class="text-2xl font-extrabold text-amber-300 leading-none">--</div>
+              <div class="text-[11px] text-indigo-100 mt-1">ದಿನಗಳು ಬಾಕಿ</div>
+            </div>
+          </div>
 
-            <!-- Back Side -->
-            <div class="backface-hidden rotate-y-180 absolute inset-0 bg-gradient-to-br from-indigo-50 to-white dark:from-slate-800 dark:to-slate-900 rounded-3xl p-6 border-2 border-indigo-300 dark:border-indigo-700 shadow-sm flex flex-col justify-between">
-              <div class="flex items-center justify-between">
-                <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400">ಉತ್ತರ (Back)</span>
-                <button onclick="event.stopPropagation(); deleteCurrentFlashcard();" class="text-xs text-rose-500 hover:text-rose-700 p-1" title="Delete card">ಅಳಿಸಿ (Delete)</button>
-              </div>
-              <p id="fcCardBack" class="text-base sm:text-lg font-medium text-center text-slate-800 dark:text-slate-100 my-4 leading-relaxed"></p>
-              <p class="text-center text-[11px] text-slate-400">ಕೆಳಗೆ ನಿಮಗೆ ಎಷ್ಟು ಚೆನ್ನಾಗಿ ನೆನಪಿತ್ತು ಎಂದು ಆಯ್ಕೆ ಮಾಡಿ</p>
+          <!-- Stats Row -->
+          <div class="grid grid-cols-3 gap-2 pt-3 border-t border-white/15 text-center">
+            <div class="bg-white/10 rounded-xl p-2">
+              <div id="stat-total-lessons" class="text-base font-bold">0</div>
+              <div class="text-[10px] text-indigo-200">ಒಟ್ಟು ಪಾಠಗಳು</div>
+            </div>
+            <div class="bg-white/10 rounded-xl p-2">
+              <div id="stat-completed-lessons" class="text-base font-bold text-emerald-300">0</div>
+              <div class="text-[10px] text-indigo-200">ಪೂರ್ಣಗೊಂಡವು</div>
+            </div>
+            <div class="bg-white/10 rounded-xl p-2">
+              <div id="stat-cards-count" class="text-base font-bold text-amber-300">0</div>
+              <div class="text-[10px] text-indigo-200">ಕಾರ್ಡ್‌ಗಳು</div>
             </div>
           </div>
         </div>
 
-        <!-- SM-2 Rating Buttons (Shown after flipping) -->
-        <div id="fcRatingButtons" class="grid grid-cols-4 gap-2 opacity-40 pointer-events-none transition-opacity duration-200">
-          <button onclick="rateFlashcard(0)" class="py-2.5 px-1 rounded-2xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/60 dark:hover:bg-rose-900/60 border border-rose-200 dark:border-rose-900 text-rose-700 dark:text-rose-300 text-xs font-bold flex flex-col items-center">
-            <span>ಮತ್ತೆ ಓದಿ</span>
-            <span class="text-[10px] font-normal opacity-80">Again • 1m</span>
+        <!-- Today's Goal Card -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3.5">
+            <div class="w-12 h-12 rounded-full border-4 border-indigo-600 flex items-center justify-center font-extrabold text-sm text-indigo-700 dark:text-indigo-300">
+              <span id="goal-fraction">0/3</span>
+            </div>
+            <div>
+              <h3 class="text-sm font-bold">ಇಂದಿನ ಗುರಿ</h3>
+              <p id="goal-subtitle" class="text-xs text-slate-500 dark:text-slate-400">ಇಂದು 3 ಪಾಠಗಳನ್ನು ಓದಿ ಮುಗಿಸಿ</p>
+            </div>
+          </div>
+          <button onclick="switchTab('lessons')" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-3.5 py-2 rounded-xl shadow transition shrink-0">
+            ಓದಿ →
           </button>
-          <button onclick="rateFlashcard(1)" class="py-2.5 px-1 rounded-2xl bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/60 dark:hover:bg-amber-900/60 border border-amber-200 dark:border-amber-900 text-amber-700 dark:text-amber-300 text-xs font-bold flex flex-col items-center">
-            <span>ಕಠಿಣ</span>
-            <span class="text-[10px] font-normal opacity-80">Hard • 1d</span>
+        </div>
+
+        <!-- Quick Shortcut Cards -->
+        <div class="grid grid-cols-2 gap-3">
+          <button onclick="switchTab('lessons')" class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm text-left hover:border-indigo-400 transition group">
+            <div class="w-10 h-10 rounded-xl bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-300 flex items-center justify-center text-xl mb-2.5 group-hover:scale-105 transition">📖</div>
+            <div class="font-bold text-sm">ಪಾಠಗಳು</div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">ವ್ಯಾಕರಣ & ಸಾಹಿತ್ಯ</div>
           </button>
-          <button onclick="rateFlashcard(2)" class="py-2.5 px-1 rounded-2xl bg-blue-50 hover:bg-blue-100 dark:bg-blue-950/60 dark:hover:bg-blue-900/60 border border-blue-200 dark:border-blue-900 text-blue-700 dark:text-blue-300 text-xs font-bold flex flex-col items-center">
-            <span>ಸರಿ</span>
-            <span class="text-[10px] font-normal opacity-80">Good • 3d</span>
+
+          <button onclick="switchTab('quiz')" class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm text-left hover:border-emerald-400 transition group">
+            <div class="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-300 flex items-center justify-center text-xl mb-2.5 group-hover:scale-105 transition">🧠</div>
+            <div class="font-bold text-sm">ದೈನಂದಿನ ಟೆಸ್ಟ್</div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">ಫ್ಲ್ಯಾಶ್‌ಕಾರ್ಡ್ಸ್ & Q&A</div>
           </button>
-          <button onclick="rateFlashcard(3)" class="py-2.5 px-1 rounded-2xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:hover:bg-emerald-900/60 border border-emerald-200 dark:border-emerald-900 text-emerald-700 dark:text-emerald-300 text-xs font-bold flex flex-col items-center">
-            <span>ಸುಲಭ</span>
-            <span class="text-[10px] font-normal opacity-80">Easy • 7d</span>
+
+          <button onclick="switchTab('add')" class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm text-left hover:border-amber-400 transition group">
+            <div class="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-900/40 text-amber-600 dark:text-amber-300 flex items-center justify-center text-xl mb-2.5 group-hover:scale-105 transition">➕</div>
+            <div class="font-bold text-sm">ಹೊಸ ನೋಟ್ಸ್</div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">ನೇರವಾಗಿ ಪೇಸ್ಟ್ ಮಾಡಿ</div>
           </button>
+
+          <button onclick="switchTab('settings')" class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm text-left hover:border-purple-400 transition group">
+            <div class="w-10 h-10 rounded-xl bg-purple-100 dark:bg-purple-900/40 text-purple-600 dark:text-purple-300 flex items-center justify-center text-xl mb-2.5 group-hover:scale-105 transition">💾</div>
+            <div class="font-bold text-sm">ನೆನಪಿನ ಬ್ಯಾಂಕ್</div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">ಬ್ಯಾಕಪ್ & ರಿಸ್ಟೋರ್</div>
+          </button>
+        </div>
+
+        <!-- Recent Lessons Preview -->
+        <div class="pt-1">
+          <div class="flex items-center justify-between mb-2.5">
+            <h3 class="text-sm font-bold text-slate-700 dark:text-slate-200">ಮುಂದುವರಿಸಿ ಓದಿ</h3>
+            <button onclick="switchTab('lessons')" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400">ಎಲ್ಲಾ ನೋಡಿ</button>
+          </div>
+          <div id="home-recent-lessons" class="space-y-2.5"></div>
+        </div>
+      </section>
+
+      <!-- 2. LESSONS LIST VIEW -->
+      <section id="view-lessons" class="hidden space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-lg font-extrabold">ಕನ್ನಡ ಪಾಠಗಳ ಪಟ್ಟಿ</h2>
+          <button onclick="switchTab('add')" class="text-xs bg-indigo-600 text-white px-3 py-1.5 rounded-xl font-semibold shadow">+ ಸೇರಿಸಿ</button>
+        </div>
+
+        <!-- Search Box -->
+        <input id="lesson-search" type="text" oninput="renderLessons()" placeholder="🔍 ಪಾಠ ಹುಡುಕಿ (ಉದಾ: ಸಂಧಿ, ಕವಿಗಳು)..." class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+
+        <!-- Category Filter Pills -->
+        <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1" id="category-filters">
+          <button onclick="setCategory('ಎಲ್ಲಾ')" data-cat="ಎಲ್ಲಾ" class="cat-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-indigo-600 text-white">ಎಲ್ಲಾ</button>
+          <button onclick="setCategory('ವ್ಯಾಕರಣ')" data-cat="ವ್ಯಾಕರಣ" class="cat-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">ವ್ಯಾಕರಣ</button>
+          <button onclick="setCategory('ಸಾಹಿತ್ಯ')" data-cat="ಸಾಹಿತ್ಯ" class="cat-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">ಸಾಹಿತ್ಯ</button>
+          <button onclick="setCategory('ಛಂದಸ್ಸು/ಅಲಂಕಾರ')" data-cat="ಛಂದಸ್ಸು/ಅಲಂಕಾರ" class="cat-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">ಛಂದಸ್ಸು/ಅಲಂಕಾರ</button>
+          <button onclick="setCategory('ಹಳೆಯ ಪ್ರಶ್ನೆಗಳು')" data-cat="ಹಳೆಯ ಪ್ರಶ್ನೆಗಳು" class="cat-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">ಹಳೆಯ ಪ್ರಶ್ನೆಗಳು</button>
+        </div>
+
+        <!-- Lessons Container -->
+        <div id="lessons-list" class="space-y-3"></div>
+      </section>
+
+      <!-- 3. DAILY QUIZ / FLASHCARDS VIEW -->
+      <section id="view-quiz" class="hidden space-y-4">
+        <h2 class="text-lg font-extrabold">ದೈನಂದಿನ ಟೆಸ್ಟ್ & ಫ್ಲ್ಯಾಶ್‌ಕಾರ್ಡ್ಸ್</h2>
+
+        <!-- Interactive Flashcard -->
+        <div id="flashcard-area" class="space-y-3">
+          <div class="text-xs text-slate-500 dark:text-slate-400 flex justify-between">
+            <span id="card-counter">ಕಾರ್ಡ್ 1 / 1</span>
+            <span>ತಿರುಗಿಸಲು ಕಾರ್ಡ್ ಮೇಲೆ ತಟ್ಟಿ 👆</span>
+          </div>
+
+          <div id="flashcard" onclick="this.classList.toggle('flipped')" class="perspective h-48 cursor-pointer">
+            <div class="flip-inner relative w-full h-full">
+              <!-- Front -->
+              <div class="flip-front absolute inset-0 rounded-2xl bg-gradient-to-br from-indigo-600 to-indigo-800 text-white p-6 flex flex-col items-center justify-center text-center shadow-lg">
+                <span class="text-[11px] uppercase tracking-wider text-indigo-200 mb-2">ಪ್ರಶ್ನೆ</span>
+                <p id="card-question" class="text-base font-bold leading-relaxed"></p>
+              </div>
+              <!-- Back -->
+              <div class="flip-back absolute inset-0 rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white p-6 flex flex-col items-center justify-center text-center shadow-lg">
+                <span class="text-[11px] uppercase tracking-wider text-emerald-100 mb-2">ಉತ್ತರ</span>
+                <p id="card-answer" class="text-base font-bold leading-relaxed"></p>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex gap-2">
+            <button onclick="prevCard()" class="flex-1 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm font-semibold">← ಹಿಂದಿನ</button>
+            <button onclick="deleteCurrentCard()" class="px-4 py-2.5 rounded-xl bg-rose-50 dark:bg-rose-900/30 text-rose-600 dark:text-rose-300 text-sm font-semibold">🗑️</button>
+            <button onclick="nextCard()" class="flex-1 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold shadow">ಮುಂದಿನ →</button>
+          </div>
+        </div>
+
+        <!-- Add Custom Q&A Form -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 space-y-3 shadow-sm">
+          <h3 class="text-sm font-bold">+ ಹೊಸ ಪ್ರಶ್ನೆ-ಉತ್ತರ ಸೇರಿಸಿ</h3>
+          <input id="new-card-q" type="text" placeholder="ಪ್ರಶ್ನೆ (ಉದಾ: ಕನ್ನಡದ ಆದಿಕವಿ ಯಾರು?)" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <input id="new-card-a" type="text" placeholder="ಉತ್ತರ (ಉದಾ: ಪಂಪ)" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <button onclick="addFlashcard()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow transition">ಕಾರ್ಡ್ ಉಳಿಸಿ</button>
+        </div>
+      </section>
+
+      <!-- 4. ADD NEW LESSON / NOTES VIEW -->
+      <section id="view-add" class="hidden space-y-4">
+        <div>
+          <h2 class="text-lg font-extrabold">+ ಹೊಸ ಪಾಠ / ನೋಟ್ಸ್ ಸೇರಿಸಿ</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Gemini ಯಿಂದ ಕಾಪಿ ಮಾಡಿದ ನೋಟ್ಸ್ ಅನ್ನು ನೇರವಾಗಿ ಇಲ್ಲಿ ಪೇಸ್ಟ್ ಮಾಡಿ.</p>
+        </div>
+
+        <form onsubmit="saveNewLesson(event)" class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3.5">
+          <div>
+            <label class="block text-xs font-bold mb-1">ಶೀರ್ಷಿಕೆ (Title) *</label>
+            <input id="add-title" required type="text" placeholder="ಉದಾ: ಕನ್ನಡ ಅಲಂಕಾರಗಳು - ಶಬ್ದಾಲಂಕಾರ" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold mb-1">ವಿಭಾಗ (Category)</label>
+              <select id="add-category" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="ವ್ಯಾಕರಣ">ವ್ಯಾಕರಣ</option>
+                <option value="ಸಾಹಿತ್ಯ">ಸಾಹಿತ್ಯ</option>
+                <option value="ಛಂದಸ್ಸು/ಅಲಂಕಾರ">ಛಂದಸ್ಸು/ಅಲಂಕಾರ</option>
+                <option value="ಹಳೆಯ ಪ್ರಶ್ನೆಗಳು">ಹಳೆಯ ಪ್ರಶ್ನೆಗಳು</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1">ಪ್ರಾಮುಖ್ಯತೆ</label>
+              <select id="add-importance" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="★★★ ಅತಿ ಮುಖ್ಯ (VAO/SDA/FDA)">★★★ ಅತಿ ಮುಖ್ಯ</option>
+                <option value="★★ ಮುಖ್ಯ">★★ ಮುಖ್ಯ</option>
+                <option value="★ ಸಾಮಾನ್ಯ">★ ಸಾಮಾನ್ಯ</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold mb-1">💡 ನೆನಪಿನ ತಂತ್ರ (Memory Trick - ಐಚ್ಛಿಕ)</label>
+            <input id="add-trick" type="text" placeholder="ಸುಲಭವಾಗಿ ನೆನಪಿಟ್ಟುಕೊಳ್ಳುವ ಕೋಡ್/ಸೂತ್ರ..." class="w-full px-3.5 py-2.5 rounded-xl bg-amber-50/60 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold mb-1">ಪೂರ್ಣ ನೋಟ್ಸ್ (Full Notes) *</label>
+            <textarea id="add-content" required rows="8" placeholder="ಇಲ್ಲಿ ನಿಮ್ಮ ನೋಟ್ಸ್ ಟೈಪ್ ಮಾಡಿ ಅಥವಾ ಪೇಸ್ಟ್ ಮಾಡಿ..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+          </div>
+
+          <button type="submit" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-md transition">
+            💾 ಪಾಠವನ್ನು ಉಳಿಸಿ (Save Lesson)
+          </button>
+        </form>
+      </section>
+
+      <!-- 5. SETTINGS & BACKUP VIEW -->
+      <section id="view-settings" class="hidden space-y-4">
+        <h2 class="text-lg font-extrabold">ಸೆಟ್ಟಿಂಗ್ಸ್ & ಡೇಟಾ ಬ್ಯಾಕಪ್</h2>
+
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 space-y-3 shadow-sm">
+          <h3 class="text-sm font-bold">ಡೇಟಾ ಸುರಕ್ಷತೆ (JSON Backup)</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+            ನಿಮ್ಮ ಎಲ್ಲಾ ಪಾಠಗಳು, ಪ್ರಗತಿ ಮತ್ತು ಫ್ಲ್ಯಾಶ್‌ಕಾರ್ಡ್‌ಗಳು ಫೋನ್‌ನ ಬ್ರೌಸರ್‌ನಲ್ಲಿ (localStorage) ಉಳಿಯುತ್ತವೆ. ಡೇಟಾ ಕಳೆದುಹೋಗದಂತೆ ವಾರಕ್ಕೊಮ್ಮೆ ಬ್ಯಾಕಪ್ ತೆಗೆದುಕೊಳ್ಳಿ.
+          </p>
+          <button onclick="exportBackup()" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow flex items-center justify-center gap-2">
+            ⬇️ ಬ್ಯಾಕಪ್ ಡೌನ್‌ಲೋಡ್ (JSON Export)
+          </button>
+
+          <label class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow flex items-center justify-center gap-2 cursor-pointer">
+            ⬆️ ಬ್ಯಾಕಪ್ ಮರುಸ್ಥಾಪಿಸಿ (JSON Import)
+            <input type="file" accept=".json" onchange="importBackup(event)" class="hidden" />
+          </label>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 space-y-3 shadow-sm">
+          <h3 class="text-sm font-bold">ಪರೀಕ್ಷಾ ಮಾಹಿತಿ</h3>
+          <div class="text-xs space-y-1.5 text-slate-600 dark:text-slate-300">
+            <p><strong>ಪರೀಕ್ಷಾ ದಿನಾಂಕ:</strong> 08/01/2027</p>
+            <p><strong>ಮುಖ್ಯ ವಿಷಯ:</strong> ಕನ್ನಡ (ವ್ಯಾಕರಣ, ಸಾಹಿತ್ಯ, ಛಂದಸ್ಸು/ಅಲಂಕಾರ)</p>
+            <p><strong>ಗುರಿ:</strong> Mission 65+</p>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- BUILT-IN LESSON & NOTES READER (Full-screen overlay) -->
+    <div id="reader-view" class="hidden fixed inset-0 z-40 bg-white dark:bg-slate-950 flex flex-col max-w-lg mx-auto shadow-2xl">
+      <!-- Reader Top Toolbar -->
+      <div id="reader-toolbar" class="bg-indigo-900 text-white px-3 py-2.5 flex items-center justify-between gap-2 shrink-0">
+        <button onclick="closeReader()" class="px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-semibold">← ಹಿಂದೆ</button>
+        <div class="flex items-center gap-1.5">
+          <button onclick="adjustFontSize(-1)" class="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-bold" title="ಅಕ್ಷರ ಚಿಕ್ಕದು">ಅ-</button>
+          <button onclick="adjustFontSize(1)" class="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-bold" title="ಅಕ್ಷರ ದೊಡ್ಡದು">ಅ+</button>
+          <button onclick="toggleDarkMode()" class="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 text-sm">🌙</button>
         </div>
       </div>
 
-      <!-- Empty / All Done State -->
-      <div id="fcEmptyState" class="hidden bg-white dark:bg-slate-900 rounded-3xl p-8 border border-slate-200/80 dark:border-slate-800 text-center space-y-3">
-        <div class="w-14 h-14 mx-auto rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
-        </div>
-        <h3 class="text-base font-bold text-slate-800 dark:text-slate-100">ಶಹಬ್ಬಾಸ್! ಇಂದಿನ ಎಲ್ಲಾ ಕಾರ್ಡ್‌ಗಳು ಪೂರ್ಣಗೊಂಡಿವೆ 🎉</h3>
-        <p class="text-xs text-slate-500 dark:text-slate-400">ಹೊಸ ಫ್ಲ್ಯಾಶ್‌ಕಾರ್ಡ್ ಸೇರಿಸಿ ಅಥವಾ ಬೇರೆ ವಿಷಯವನ್ನು ಆಯ್ಕೆ ಮಾಡಿ.</p>
+      <!-- Scroll Progress Bar -->
+      <div class="w-full bg-slate-200 dark:bg-slate-800 h-1.5 shrink-0 no-print">
+        <div id="reader-progress-bar" class="bg-emerald-500 h-1.5 transition-all duration-150" style="width: 0%"></div>
       </div>
-    </section>
-  </main>
 
-  <!-- ==================== BOTTOM NAVIGATION BAR ==================== -->
-  <nav class="fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200/80 dark:border-slate-800 pb-safe">
-    <div class="max-w-3xl mx-auto grid grid-cols-4 px-2 pt-1.5">
-      <button data-tab="syllabus" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-indigo-600 dark:text-indigo-400 transition-colors">
-        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
-        </svg>
-        <span class="text-[10px] font-semibold mt-1">ಪಠ್ಯಕ್ರಮ</span>
-      </button>
+      <!-- Scrollable Lesson Content -->
+      <div id="reader-scroll" onscroll="updateScrollProgress()" class="flex-1 overflow-y-auto p-5 space-y-4">
+        <div class="flex items-center justify-between text-xs">
+          <span id="reader-category" class="px-2.5 py-1 rounded-full bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 font-semibold">ವ್ಯಾಕರಣ</span>
+          <span id="reader-percent" class="font-bold text-emerald-600 dark:text-emerald-400">0% ಓದಲಾಗಿದೆ</span>
+        </div>
 
-      <button data-tab="notes" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 dark:text-slate-400 transition-colors">
-        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
-        </svg>
-        <span class="text-[10px] font-semibold mt-1">ನೋಟ್ಸ್/PDF</span>
-      </button>
+        <h1 id="reader-title" class="text-xl font-extrabold leading-snug"></h1>
 
-      <button data-tab="timer" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 dark:text-slate-400 transition-colors">
-        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-        </svg>
-        <span class="text-[10px] font-semibold mt-1">ಟೈಮರ್</span>
-      </button>
+        <!-- Exam Importance Box -->
+        <div id="reader-importance-box" class="print-box rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 p-3 text-xs font-bold text-rose-700 dark:text-rose-300"></div>
 
-      <button data-tab="flashcards" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 dark:text-slate-400 transition-colors">
-        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
-        </svg>
-        <span class="text-[10px] font-semibold mt-1">ಕಾರ್ಡ್ಸ್</span>
-      </button>
+        <!-- Memory Trick Box -->
+        <div id="reader-trick-box" class="print-box hidden rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800 p-3.5 text-sm">
+          <div class="font-bold text-amber-800 dark:text-amber-300 text-xs mb-1">💡 ನೆನಪಿನ ತಂತ್ರ (Memory Trick)</div>
+          <p id="reader-trick-text" class="text-amber-950 dark:text-amber-100 font-medium"></p>
+        </div>
+
+        <!-- Full Notes Content -->
+        <div id="reader-body" class="whitespace-pre-wrap leading-relaxed text-slate-800 dark:text-slate-200 text-base"></div>
+
+        <!-- Interactive Sub-topic Checkboxes -->
+        <div id="reader-checkpoints" class="print-box rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 space-y-2.5 mt-6">
+          <div class="text-xs font-bold text-slate-600 dark:text-slate-400">✅ ಈ ಪಾಠದ ಪ್ರಮುಖ ಹಂತಗಳನ್ನು ಗುರುತು ಹಾಕಿ:</div>
+          <div id="checkpoints-list" class="space-y-2"></div>
+        </div>
+
+        <!-- Delete Lesson Button -->
+        <div class="pt-4 pb-6 text-center no-print">
+          <button onclick="deleteCurrentLesson()" class="text-xs text-rose-600 dark:text-rose-400 font-semibold hover:underline">🗑️ ಈ ಪಾಠವನ್ನು ಅಳಿಸಿ</button>
+        </div>
+      </div>
+
+      <!-- Reader Bottom Action Bar -->
+      <div id="reader-footer" class="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 px-3 py-2.5 grid grid-cols-3 gap-2 shrink-0">
+        <button onclick="resetLessonRead()" class="py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">↺ ಮತ್ತೆ ಓದಿ</button>
+        <button onclick="window.print()" class="py-2 rounded-xl bg-blue-50 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 text-xs font-bold">🖨️ PDF/Print</button>
+        <button onclick="markLessonComplete()" class="py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold shadow">✓ ಪೂರ್ಣ</button>
+      </div>
     </div>
-  </nav>
 
-  <!-- ==================== MODAL: ADD FLASHCARD ==================== -->
-  <div id="addCardModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
-    <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-3xl p-5 border border-slate-200 dark:border-slate-800 shadow-xl space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold">ಹೊಸ ಫ್ಲ್ಯಾಶ್‌ಕಾರ್ಡ್ ಸೇರಿಸಿ</h3>
-        <button onclick="closeAddCardModal()" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">✕</button>
-      </div>
-      <form id="fcForm" class="space-y-3">
-        <div>
-          <label class="block text-xs font-medium text-slate-500 mb-1">ವಿಷಯ (Subject)</label>
-          <select id="fcSubjectInput" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
-        </div>
-        <div>
-          <label class="block text-xs font-medium text-slate-500 mb-1">ಪ್ರಶ್ನೆ (Front)</label>
-          <textarea id="fcFrontInput" rows="2" required placeholder="ಉದಾ: ಭಾರತದ ಸಂವಿಧಾನದ ಪಿತಾಮಹ ಯಾರು?" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
-        </div>
-        <div>
-          <label class="block text-xs font-medium text-slate-500 mb-1">ಉತ್ತರ (Back)</label>
-          <textarea id="fcBackInput" rows="2" required placeholder="ಉದಾ: ಡಾ. ಬಿ. ಆರ್. ಅಂಬೇಡ್ಕರ್" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
-        </div>
-        <div class="flex gap-2 pt-1">
-          <button type="button" onclick="closeAddCardModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-sm font-semibold">ರದ್ದು</button>
-          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold">ಉಳಿಸಿ (Save)</button>
-        </div>
-      </form>
-    </div>
+    <!-- Bottom Navigation Bar -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-lg z-30 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 grid grid-cols-5 py-2 px-1 shadow-[0_-2px_10px_rgba(0,0,0,0.05)]">
+      <button onclick="switchTab('home')" data-tab="home" class="nav-btn flex flex-col items-center gap-0.5 text-indigo-600 dark:text-indigo-400">
+        <span class="text-lg">🏠</span>
+        <span class="text-[10px] font-bold">ಹೋಮ್</span>
+      </button>
+      <button onclick="switchTab('lessons')" data-tab="lessons" class="nav-btn flex flex-col items-center gap-0.5 text-slate-500 dark:text-slate-400">
+        <span class="text-lg">📖</span>
+        <span class="text-[10px] font-semibold">ಪಾಠಗಳು</span>
+      </button>
+      <button onclick="switchTab('quiz')" data-tab="quiz" class="nav-btn flex flex-col items-center gap-0.5 text-slate-500 dark:text-slate-400">
+        <span class="text-lg">🧠</span>
+        <span class="text-[10px] font-semibold">ಟೆಸ್ಟ್</span>
+      </button>
+      <button onclick="switchTab('add')" data-tab="add" class="nav-btn flex flex-col items-center gap-0.5 text-slate-500 dark:text-slate-400">
+        <span class="text-lg">➕</span>
+        <span class="text-[10px] font-semibold">ಸೇರಿಸಿ</span>
+      </button>
+      <button onclick="switchTab('settings')" data-tab="settings" class="nav-btn flex flex-col items-center gap-0.5 text-slate-500 dark:text-slate-400">
+        <span class="text-lg">⚙️</span>
+        <span class="text-[10px] font-semibold">ಸೆಟ್ಟಿಂಗ್ಸ್</span>
+      </button>
+    </nav>
   </div>
 
-  <!-- ==================== MODAL: SETTINGS & BACKUP ==================== -->
-  <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
-    <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-3xl p-5 border border-slate-200 dark:border-slate-800 shadow-xl space-y-4 max-h-[90vh] overflow-y-auto">
-      <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold">ಸೆಟ್ಟಿಂಗ್ಸ್ & ಬ್ಯಾಕಪ್ (Settings)</h3>
-        <button onclick="closeSettingsModal()" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">✕</button>
-      </div>
-
-      <!-- PWA Install Tip -->
-      <div class="bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200/70 dark:border-indigo-900 rounded-2xl p-3.5 text-xs space-y-1.5 text-indigo-900 dark:text-indigo-200">
-        <p class="font-bold flex items-center gap-1.5">📱 ಫೋನ್‌ನಲ್ಲಿ ಆಪ್ ತರಹ ಬಳಸುವುದು ಹೇಗೆ?</p>
-        <p class="leading-relaxed">ನಿಮ್ಮ ಮೊಬೈಲ್ Chrome ಬ್ರೌಸರ್‌ನ ಮೇಲಿನ ಮೂರು ಚುಕ್ಕೆಗಳ (⋮) ಮೆನು ಒತ್ತಿ <strong>"Add to Home screen"</strong> ಆಯ್ಕೆ ಮಾಡಿ. ಆಗ ಇದು ಸಾಮಾನ್ಯ ಆಪ್ ತರಹ ನಿಮ್ಮ ಫೋನ್ ಹೋಮ್ ಸ್ಕ್ರೀನ್‌ನಲ್ಲಿ ಸೇರಿಕೊಳ್ಳುತ್ತದೆ ಮತ್ತು ಆಫ್‌ಲೈನ್‌ನಲ್ಲೂ ಕೆಲಸ ಮಾಡುತ್ತದೆ.</p>
-      </div>
-
-      <!-- Data Backup Controls -->
-      <div class="space-y-2.5">
-        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">ಡೇಟಾ ಬ್ಯಾಕಪ್ (Local Backup)</p>
-        <button onclick="exportData()" class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold flex items-center justify-center gap-2 transition-colors">
-          <span>⬇️ ಡೇಟಾ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ (Export JSON)</span>
-        </button>
-
-        <label class="w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 text-sm font-semibold flex items-center justify-center gap-2 cursor-pointer transition-colors">
-          <span>⬆️ ಬ್ಯಾಕಪ್ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ (Import JSON)</span>
-          <input type="file" accept=".json" onchange="importData(event)" class="hidden" />
-        </label>
-
-        <button onclick="confirmResetData()" class="w-full py-2.5 px-4 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/60 dark:hover:bg-rose-900/60 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-900 text-sm font-semibold transition-colors">
-          🔄 ಡೆಮೋ ಡೇಟಾ ಮರುಹೊಂದಿಸಿ (Reset)
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== TOAST NOTIFICATION ==================== -->
-  <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold shadow-lg opacity-0 pointer-events-none transition-all duration-300"></div>
-
-  <!-- ==================== APPLICATION SCRIPT ==================== -->
   <script>
-    const STORAGE_KEY = 'studyAppPWA_v1';
+    // Storage Keys
+    const STORAGE_KEY = 'mission65_kannada_tracker_v1';
 
-    // Default editable subjects for KPSC/UPSC/KEA style preparation
-    const SUBJECTS = [
-      { id: 'history', name: 'ಇತಿಹಾಸ (History)', color: 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300' },
-      { id: 'polity', name: 'ಭಾರತದ ಸಂವಿಧಾನ (Polity)', color: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300' },
-      { id: 'geography', name: 'ಭೂಗೋಳಶಾಸ್ತ್ರ (Geography)', color: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300' },
-      { id: 'science', name: 'ವಿಜ್ಞಾನ (Science)', color: 'bg-sky-100 text-sky-800 dark:bg-sky-950/60 dark:text-sky-300' },
-      { id: 'reasoning', name: 'ತಾರ್ಕಿಕ (Reasoning)', color: 'bg-purple-100 text-purple-800 dark:bg-purple-950/60 dark:text-purple-300' },
-      { id: 'computer', name: 'ಕಂಪ್ಯೂಟರ್ (Computer)', color: 'bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300' }
-    ];
+    // Default Pre-loaded Data
+    const defaultData = {
+      darkMode: false,
+      fontSize: 16,
+      streak: 1,
+      lastStudyDate: new Date().toISOString().slice(0, 10),
+      activeCategory: 'ಎಲ್ಲಾ',
+      lessons: [
+        {
+          id: 'l-1',
+          title: 'ಕನ್ನಡ ವರ್ಣಮಾಲೆ ಮತ್ತು ಸಂಧಿಗಳು',
+          category: 'ವ್ಯಾಕರಣ',
+          importance: '★★★ ಅತಿ ಮುಖ್ಯ (VAO/SDA/FDA)',
+          trick: 'ಸ್ವರಗಳು = 13 (ಹ್ರಸ್ವ 6, ದೀರ್ಘ 7) | ಯೋಗವಾಹಗಳು = 2 (ಅಂ, ಅಃ) | ವ್ಯಂಜನಗಳು = 34 (ವರ್ಗೀಯ 25, ಅವರ್ಗೀಯ 9).',
+          content: `1. ಕನ್ನಡ ವರ್ಣಮಾಲೆ (49 ಅಕ್ಷರಗಳು):
+• ಸ್ವರಗಳು (13): ಅ, ಆ, ಇ, ಈ, ಉ, ಊ, ಋ, ಎ, ಏ, ಐ, ಒ, ಓ, ಔ.
+  - ಹ್ರಸ್ವ ಸ್ವರ (6): ಅ, ಇ, ಉ, ಋ, ಎ, ಒ (1 ಮಾತ್ರೆ)
+  - ದೀರ್ಘ ಸ್ವರ (7): ಆ, ಈ, ಊ, ಏ, ಐ, ಓ, ಔ (2 ಮಾತ್ರೆ)
+• ಯೋಗವಾಹಗಳು (2): ಅನುಸ್ವಾರ (ಂ), ವಿಸರ್ಗ (ಃ).
+• ವ್ಯಂಜನಗಳು (34): ವರ್ಗೀಯ (25) ಮತ್ತು ಅವರ್ಗೀಯ (9).
 
-    function getTodayStr() {
-      return new Date().toISOString().split('T')[0];
-    }
+2. ಕನ್ನಡ ಸಂಧಿಗಳು:
+• ಲೋಪಸಂಧಿ: ಸ್ವರದ ಮುಂದೆ ಸ್ವರ ಬಂದು ಹಿಂದಿನ ಸ್ವರ ಲೋಪವಾದರೆ (ಉದಾ: ಮಾತನ್ನು = ಮಾತು + ಅನ್ನು).
+• ಆಗಮಸಂಧಿ: ಸ್ವರದ ಮುಂದೆ ಸ್ವರ ಬಂದು ಹೊಸ ಅಕ್ಷರ (ಯ್ / ವ್) ಬಂದರೆ (ಉದಾ: ಮನೆಯಲಿ = ಮನೆ + ಅಲಿ).
+• ಆದೇಶಸಂಧಿ: ವ್ಯಂಜನದ ಮುಂದೆ ವ್ಯಂಜನ ಬಂದು ಹೊಸ ವ್ಯಂಜನ ಆದೇಶವಾದರೆ (ಉದಾ: ಮಳೆಗಾಲ = ಮಳೆ + ಕಾಲ).
 
-    function getDefaultState() {
-      const today = getTodayStr();
-      return {
-        theme: 'light',
-        streak: 1,
-        lastStudyDate: today,
-        tasks: [
-          { id: 't1', title: 'ಭಾರತದ ಸಂವಿಧಾನ: ಮೂಲಭೂತ ಹಕ್ಕುಗಳು (Articles 12-35)', subject: 'polity', priority: 'high', completed: false },
-          { id: 't2', title: 'ಕರ್ನಾಟಕದ ಏಕೀಕರಣ ಚಳುವಳಿ', subject: 'history', priority: 'medium', completed: true },
-          { id: 't3', title: 'ನದಿ ವ್ಯವಸ್ಥೆ: ಕಾವೇರಿ ಮತ್ತು ಕೃಷ್ಣಾ ನದಿಗಳು', subject: 'geography', priority: 'low', completed: false }
-        ],
-        links: [
-          { id: 'l1', title: 'ಭಾರತದ ಸಂವಿಧಾನ ಪಿಡಿಎಫ್ ನೋಟ್ಸ್ (Example)', url: 'https://legislative.gov.in/constitution-of-india/', subject: 'polity', remark: 'ಅಧಿಕೃತ ಸಂವಿಧಾನ ಪ್ರತಿ' },
-          { id: 'l2', title: 'NCERT ಇತಿಹಾಸ ಪಠ್ಯಪುಸ್ತಕಗಳು (Example)', url: 'https://ncert.nic.in/textbook.php', subject: 'history', remark: '6 ರಿಂದ 12ನೇ ತರಗತಿ' }
-        ],
-        timer: {
-          focusMin: 25,
-          shortMin: 5,
-          longMin: 15,
-          sessionsToday: 0,
-          minutesToday: 0,
-          lastTimerDate: today
+3. ಸಂಸ್ಕೃತ ಸಂಧಿಗಳು:
+• ಸವರ್ಣದೀರ್ಘ: ಅ/ಆ + ಅ/ಆ = ಆ (ಉದಾ: ದೇವಾಲಯ = ದೇವ + ಆಲಯ).
+• ಗುಣಸಂಧಿ: ಅ/ಆ + ಇ/ಈ = ಏ (ದೇವೇಂದ್ರ), ಅ/ಆ + ಉ/ಊ = ಓ (ಸೂರ್ಯೋದಯ).`,
+          progress: 0,
+          completed: false,
+          checkpoints: [
+            { text: 'ಸ್ವರ, ವ್ಯಂಜನ ಮತ್ತು ಯೋಗವಾಹಗಳ ಸಂಖ್ಯೆ ನೆನಪಿದೆ', done: false },
+            { text: 'ಲೋಪ, ಆಗಮ ಮತ್ತು ಆದೇಶ ಸಂಧಿಗಳ ವ್ಯತ್ಯಾಸ ಗೊತ್ತಿದೆ', done: false },
+            { text: 'ಸವರ್ಣದೀರ್ಘ & ಗುಣಸಂಧಿ ಉದಾಹರಣೆಗಳನ್ನು ಓದಿದ್ದೇನೆ', done: false }
+          ]
         },
-        flashcards: [
-          { id: 'f1', subject: 'polity', front: 'ಭಾರತದ ಸಂವಿಧಾನದ ಪಿತಾಮಹ ಯಾರು?', back: 'ಡಾ. ಬಿ. ಆರ್. ಅಂಬೇಡ್ಕರ್', nextReview: Date.now() - 1000 },
-          { id: 'f2', subject: 'history', front: 'ಕಿತ್ತೂರು ರಾಣಿ ಚೆನ್ನಮ್ಮನವರ ಜನ್ಮಸ್ಥಳ ಯಾವುದು?', back: 'ಕಾಕತಿ (ಬೆಳಗಾವಿ ಜಿಲ್ಲೆ)', nextReview: Date.now() - 1000 },
-          { id: 'f3', subject: 'science', front: 'ಜೀವಕೋಶದ ಶಕ್ತಿ ಕೇಂದ್ರ (Powerhouse of the cell) ಯಾವುದು?', back: 'ಮೈಟೋಕಾಂಡ್ರಿಯಾ (Mitochondria)', nextReview: Date.now() - 1000 }
-        ]
-      };
-    }
+        {
+          id: 'l-2',
+          title: 'ಕರ್ನಾಟಕದ ಪ್ರಮುಖ ಕವಿಗಳು ಮತ್ತು ಕೃತಿಗಳು',
+          category: 'ಸಾಹಿತ್ಯ',
+          importance: '★★★ ಅತಿ ಮುಖ್ಯ (VAO/SDA/FDA)',
+          trick: 'ರತ್ನತ್ರಯರು = ಪಂಪ, ಪೊನ್ನ, ರನ್ನ (ಪ-ಪೊ-ರ).',
+          content: `1. ಆದಿಕವಿ ಪಂಪ:
+• ಬಿರುದು: ಆದಿಕವಿ, ಕವಿಚಕ್ರವರ್ತಿ.
+• ಪ್ರಮುಖ ಕೃತಿಗಳು: ಆದಿಪುರಾಣ ಮತ್ತು ವಿಕ್ರಮಾರ್ಜುನ ವಿಜಯ (ಪಂಪಭಾರತ).
 
+2. ಪೊನ್ನ:
+• ಬಿರುದು: ಉಭಯಕವಿ ಚಕ್ರವರ್ತಿ.
+• ಪ್ರಮುಖ ಕೃತಿ: ಶಾಂತಿಪುರಾಣ.
+
+3. ರನ್ನ:
+• ಬಿರುದು: ಕವಿಚಕ್ರವರ್ತಿ.
+• ಪ್ರಮುಖ ಕೃತಿಗಳು: ಸಾಹಸಭೀಮ ವಿಜಯ (ಗದಾಯುದ್ಧ), ಅಜಿತತೀರ್ಥಂಕರ ಪುರಾಣ.
+
+4. ಕುಮಾರವ್ಯಾಸ (ಗದುಗಿನ ನಾರಣಪ್ಪ):
+• ಬಿರುದು: ರೂಪಕ ಸಾಮ್ರಾಜ್ಯ ಚಕ್ರವರ್ತಿ.
+• ಕೃತಿ: ಕರ್ನಾಟ ಭಾರತ ಕಥಾಮಂಜರಿ (ಗದುಗಿನ ಭಾರತ).`,
+          progress: 0,
+          completed: false,
+          checkpoints: [
+            { text: 'ರತ್ನತ್ರಯರ ಬಿರುದುಗಳನ್ನು ನೆನಪಿಟ್ಟುಕೊಂಡಿದ್ದೇನೆ', done: false },
+            { text: 'ಪಂಪ, ಪೊನ್ನ, ರನ್ನರ ಕೃತಿಗಳನ್ನು ಹೊಂದಿಸಿ ಓದಿದ್ದೇನೆ', done: false }
+          ]
+        }
+      ],
+      flashcards: [
+        { q: 'ಕನ್ನಡ ವರ್ಣಮಾಲೆಯಲ್ಲಿ ಒಟ್ಟು ಎಷ್ಟು ಅಕ್ಷರಗಳಿವೆ?', a: '49 ಅಕ್ಷರಗಳು (ಸ್ವರ 13, ಯೋಗವಾಹ 2, ವ್ಯಂಜನ 34)' },
+        { q: 'ಕನ್ನಡದ ಆದಿಕವಿ ಯಾರು?', a: 'ಪಂಪ (ವಿಕ್ರಮಾರ್ಜುನ ವಿಜಯ & ಆದಿಪುರಾಣ)' },
+        { q: 'ರೂಪಕ ಸಾಮ್ರಾಜ್ಯ ಚಕ್ರವರ್ತಿ ಎಂದು ಯಾರನ್ನು ಕರೆಯುತ್ತಾರೆ?', a: 'ಕುಮಾರವ್ಯಾಸ (ಗದುಗಿನ ನಾರಣಪ್ಪ)' }
+      ]
+    };
+
+    // App State
     let state = loadState();
-    let currentTaskStatusFilter = 'all';
-    let currentTaskSubjectFilter = 'all';
-    let currentLinkSubjectFilter = 'all';
+    let currentLessonId = null;
+    let currentCardIndex = 0;
 
-    // Load & Save state
     function loadState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return getDefaultState();
-        const parsed = JSON.parse(raw);
-        // Reset daily timer counters if it's a new day
-        const today = getTodayStr();
-        if (parsed.timer && parsed.timer.lastTimerDate !== today) {
-          parsed.timer.sessionsToday = 0;
-          parsed.timer.minutesToday = 0;
-          parsed.timer.lastTimerDate = today;
-        }
-        return parsed;
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) return JSON.parse(saved);
       } catch (e) {
-        return getDefaultState();
+        console.error('State load error:', e);
       }
+      return JSON.parse(JSON.stringify(defaultData));
     }
 
     function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      updateStreakUI();
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        showToast('ಡೇಟಾ ಉಳಿಸಲು ತೊಂದರೆಯಾಯಿತು');
+      }
     }
 
     function showToast(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.classList.remove('opacity-0', 'pointer-events-none');
-      el.classList.add('opacity-100');
-      setTimeout(() => {
-        el.classList.remove('opacity-100');
-        el.classList.add('opacity-0', 'pointer-events-none');
-      }, 2200);
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('opacity-0');
+      setTimeout(() => t.classList.add('opacity-0'), 2200);
     }
 
-    function getSubjectMeta(id) {
-      return SUBJECTS.find(s => s.id === id) || SUBJECTS[0];
-    }
-
-    function recordStudyActivity() {
-      const today = getTodayStr();
-      if (state.lastStudyDate === today) return;
-      const yesterday = new Date(Date.now() - 86400000).toISOString().split('T')[0];
-      if (state.lastStudyDate === yesterday) {
-        state.streak += 1;
-      } else {
-        state.streak = 1;
-      }
-      state.lastStudyDate = today;
-      saveState();
-    }
-
-    function updateStreakUI() {
-      document.getElementById('headerStreak').textContent = state.streak || 0;
-    }
-
-    // ==================== THEME ====================
+    // Dark Mode
     function applyTheme() {
-      const html = document.documentElement;
-      const meta = document.getElementById('metaThemeColor');
-      if (state.theme === 'dark') {
-        html.classList.add('dark');
-        meta.setAttribute('content', '#0f172a');
+      if (state.darkMode) {
+        document.documentElement.classList.add('dark');
+        document.getElementById('theme-icon').textContent = '☀️';
       } else {
-        html.classList.remove('dark');
-        meta.setAttribute('content', '#4f46e5');
+        document.documentElement.classList.remove('dark');
+        document.getElementById('theme-icon').textContent = '🌙';
       }
     }
 
-    function toggleTheme() {
-      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+    function toggleDarkMode() {
+      state.darkMode = !state.darkMode;
       applyTheme();
       saveState();
     }
 
-    // ==================== TAB NAVIGATION ====================
-    document.querySelectorAll('.nav-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const target = btn.getAttribute('data-tab');
-        document.querySelectorAll('.tab-content').forEach(sec => sec.classList.add('hidden'));
-        const activeSec = document.getElementById(`tab-${target}`);
-        activeSec.classList.remove('hidden');
-
-        document.querySelectorAll('.nav-btn').forEach(b => {
-          b.classList.remove('text-indigo-600', 'dark:text-indigo-400');
-          b.classList.add('text-slate-500', 'dark:text-slate-400');
-        });
-        btn.classList.add('text-indigo-600', 'dark:text-indigo-400');
-        btn.classList.remove('text-slate-500', 'dark:text-slate-400');
-
-        if (target === 'flashcards') renderFlashcards();
-      });
-    });
-
-    // Populate Subject Dropdowns
-    function populateSubjectSelects() {
-      const ids = ['taskSubjectSelect', 'linkSubjectSelect', 'fcSubjectInput'];
-      ids.forEach(id => {
-        const sel = document.getElementById(id);
-        sel.innerHTML = SUBJECTS.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
-      });
-
-      const deckSel = document.getElementById('fcDeckSelect');
-      deckSel.innerHTML = `<option value="all">ಎಲ್ಲಾ ವಿಷಯಗಳು (All Decks)</option>` +
-        SUBJECTS.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
-
-      // Task subject filter chips
-      const taskFilters = document.getElementById('taskSubjectFilters');
-      taskFilters.innerHTML = `<button data-subj="all" class="subj-filter-btn px-3 py-1 rounded-full text-[11px] font-semibold bg-slate-800 text-white dark:bg-white dark:text-slate-900 whitespace-nowrap">ಎಲ್ಲಾ</button>` +
-        SUBJECTS.map(s => `<button data-subj="${s.id}" class="subj-filter-btn px-3 py-1 rounded-full text-[11px] font-semibold bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 whitespace-nowrap">${s.name.split(' ')[0]}</button>`).join('');
-
-      taskFilters.querySelectorAll('.subj-filter-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          currentTaskSubjectFilter = btn.getAttribute('data-subj');
-          taskFilters.querySelectorAll('.subj-filter-btn').forEach(b => {
-            b.className = 'subj-filter-btn px-3 py-1 rounded-full text-[11px] font-semibold bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 whitespace-nowrap';
-          });
-          btn.className = 'subj-filter-btn px-3 py-1 rounded-full text-[11px] font-semibold bg-slate-800 text-white dark:bg-white dark:text-slate-900 whitespace-nowrap';
-          renderTasks();
-        });
-      });
-
-      // Link subject filter chips
-      const linkFilters = document.getElementById('linkSubjectFilters');
-      linkFilters.innerHTML = `<button data-subj="all" class="link-subj-btn px-3 py-1 rounded-full text-[11px] font-semibold bg-slate-800 text-white dark:bg-white dark:text-slate-900 whitespace-nowrap">ಎಲ್ಲಾ</button>` +
-        SUBJECTS.map(s => `<button data-subj="${s.id}" class="link-subj-btn px-3 py-1 rounded-full text-[11px] font-semibold bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 whitespace-nowrap">${s.name.split(' ')[0]}</button>`).join('');
-
-      linkFilters.querySelectorAll('.link-subj-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          currentLinkSubjectFilter = btn.getAttribute('data-subj');
-          linkFilters.querySelectorAll('.link-subj-btn').forEach(b => {
-            b.className = 'link-subj-btn px-3 py-1 rounded-full text-[11px] font-semibold bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 whitespace-nowrap';
-          });
-          btn.className = 'link-subj-btn px-3 py-1 rounded-full text-[11px] font-semibold bg-slate-800 text-white dark:bg-white dark:text-slate-900 whitespace-nowrap';
-          renderLinks();
-        });
-      });
+    // Exam Countdown to 08/01/2027
+    function updateCountdown() {
+      const examDate = new Date(2027, 0, 8); // Jan 8, 2027
+      const now = new Date();
+      const diffTime = examDate.getTime() - new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+      document.getElementById('countdown-days').textContent = diffDays > 0 ? diffDays : 0;
     }
 
-    // ==================== TAB 1: SYLLABUS TRACKER ====================
-    document.querySelectorAll('.status-filter-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        currentTaskStatusFilter = btn.getAttribute('data-status');
-        document.querySelectorAll('.status-filter-btn').forEach(b => {
-          b.className = 'status-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 whitespace-nowrap';
-        });
-        btn.className = 'status-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-indigo-600 text-white whitespace-nowrap';
-        renderTasks();
+    // Tab Navigation
+    function switchTab(tab) {
+      const views = ['home', 'lessons', 'quiz', 'add', 'settings'];
+      views.forEach(v => {
+        document.getElementById(`view-${v}`).classList.toggle('hidden', v !== tab);
       });
-    });
-
-    document.getElementById('taskForm').addEventListener('submit', e => {
-      e.preventDefault();
-      const title = document.getElementById('taskTitleInput').value.trim();
-      const subject = document.getElementById('taskSubjectSelect').value;
-      const priority = document.getElementById('taskPrioritySelect').value;
-      if (!title) return;
-      state.tasks.unshift({ id: 't_' + Date.now(), title, subject, priority, completed: false });
-      document.getElementById('taskTitleInput').value = '';
-      saveState();
-      renderTasks();
-      showToast('ಹೊಸ ಟಾಪಿಕ್ ಸೇರಿಸಲಾಗಿದೆ!');
-    });
-
-    function toggleTask(id) {
-      const task = state.tasks.find(t => t.id === id);
-      if (!task) return;
-      task.completed = !task.completed;
-      if (task.completed) recordStudyActivity();
-      saveState();
-      renderTasks();
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const isActive = btn.getAttribute('data-tab') === tab;
+        btn.classList.toggle('text-indigo-600', isActive);
+        btn.classList.toggle('dark:text-indigo-400', isActive);
+        btn.classList.toggle('text-slate-500', !isActive);
+        btn.classList.toggle('dark:text-slate-400', !isActive);
+      });
+      if (tab === 'home') renderHome();
+      if (tab === 'lessons') renderLessons();
+      if (tab === 'quiz') renderFlashcard();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function deleteTask(id) {
-      state.tasks = state.tasks.filter(t => t.id !== id);
-      saveState();
-      renderTasks();
-      showToast('ಟಾಪಿಕ್ ಅಳಿಸಲಾಗಿದೆ');
+    // Render Home Dashboard
+    function renderHome() {
+      updateCountdown();
+      document.getElementById('header-streak').textContent = `${state.streak} ದಿನ`;
+      const total = state.lessons.length;
+      const done = state.lessons.filter(l => l.completed).length;
+      document.getElementById('stat-total-lessons').textContent = total;
+      document.getElementById('stat-completed-lessons').textContent = done;
+      document.getElementById('stat-cards-count').textContent = state.flashcards.length;
+
+      const goalDone = Math.min(done, 3);
+      document.getElementById('goal-fraction').textContent = `${goalDone}/3`;
+      document.getElementById('goal-subtitle').textContent =
+        goalDone >= 3 ? 'ಇಂದಿನ ಗುರಿ ಪೂರ್ಣಗೊಂಡಿದೆ! 🎉' : `ಇಂದು ಇನ್ನೂ ${3 - goalDone} ಪಾಠ ಓದಿ`;
+
+      const recentContainer = document.getElementById('home-recent-lessons');
+      const items = state.lessons.slice(0, 3);
+      recentContainer.innerHTML = items.length ? items.map(createLessonCardHTML).join('') :
+        `<p class="text-xs text-slate-500 text-center py-4">ಇನ್ನೂ ಯಾವುದೇ ಪಾಠ ಸೇರಿಸಿಲ್ಲ.</p>`;
     }
 
-    function renderTasks() {
-      const total = state.tasks.length;
-      const done = state.tasks.filter(t => t.completed).length;
-      const pct = total === 0 ? 0 : Math.round((done / total) * 100);
+    // Lessons List & Filters
+    function setCategory(cat) {
+      state.activeCategory = cat;
+      document.querySelectorAll('.cat-pill').forEach(btn => {
+        const active = btn.getAttribute('data-cat') === cat;
+        btn.className = active
+          ? 'cat-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-indigo-600 text-white'
+          : 'cat-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700';
+      });
+      renderLessons();
+    }
 
-      document.getElementById('syllabusPercent').textContent = `${pct}%`;
-      document.getElementById('syllabusCountBadge').textContent = `${done} / ${total} ಟಾಪಿಕ್ಸ್`;
-      document.getElementById('syllabusProgressBar').style.width = `${pct}%`;
+    function createLessonCardHTML(l) {
+      const badge = l.completed
+        ? `<div class="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-300 flex items-center justify-center font-bold text-base shrink-0">✓</div>`
+        : `<div class="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300 flex items-center justify-center font-bold text-xs shrink-0">${l.progress || 0}%</div>`;
 
-      let filtered = state.tasks;
-      if (currentTaskStatusFilter === 'pending') filtered = filtered.filter(t => !t.completed);
-      if (currentTaskStatusFilter === 'completed') filtered = filtered.filter(t => t.completed);
-      if (currentTaskSubjectFilter !== 'all') filtered = filtered.filter(t => t.subject === currentTaskSubjectFilter);
+      return `
+        <button onclick="openReader('${l.id}')" class="w-full text-left bg-white dark:bg-slate-900 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex items-center gap-3.5 hover:border-indigo-400 transition">
+          ${badge}
+          <div class="flex-1 min-w-0">
+            <div class="text-sm font-bold truncate">${escapeHtml(l.title)}</div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">${escapeHtml(l.category)}</div>
+          </div>
+          <span class="text-slate-400 text-lg">→</span>
+        </button>
+      `;
+    }
 
-      const list = document.getElementById('taskList');
-      if (filtered.length === 0) {
-        list.innerHTML = `<div class="bg-white dark:bg-slate-900 rounded-2xl p-6 text-center text-xs text-slate-400 border border-dashed border-slate-200 dark:border-slate-800">ಯಾವುದೇ ಟಾಪಿಕ್ಸ್ ಕಂಡುಬಂದಿಲ್ಲ</div>`;
-        return;
+    function renderLessons() {
+      const q = (document.getElementById('lesson-search').value || '').trim().toLowerCase();
+      const filtered = state.lessons.filter(l => {
+        const matchCat = state.activeCategory === 'ಎಲ್ಲಾ' || l.category === state.activeCategory;
+        const matchQ = !q || l.title.toLowerCase().includes(q) || l.content.toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+      document.getElementById('lessons-list').innerHTML = filtered.length
+        ? filtered.map(createLessonCardHTML).join('')
+        : `<div class="text-center py-8 text-sm text-slate-500">ಈ ವಿಭಾಗದಲ್ಲಿ ಯಾವುದೇ ಪಾಠ ಕಂಡುಬಂದಿಲ್ಲ.</div>`;
+    }
+
+    // Built-in Lesson Reader
+    function openReader(id) {
+      const lesson = state.lessons.find(l => l.id === id);
+      if (!lesson) return;
+      currentLessonId = id;
+
+      document.getElementById('reader-title').textContent = lesson.title;
+      document.getElementById('reader-category').textContent = lesson.category;
+      document.getElementById('reader-importance-box').textContent = `ಪರೀಕ್ಷಾ ಪ್ರಾಮುಖ್ಯತೆ: ${lesson.importance || '★★★ ಅತಿ ಮುಖ್ಯ (VAO/SDA/FDA)'}`;
+
+      const trickBox = document.getElementById('reader-trick-box');
+      if (lesson.trick && lesson.trick.trim()) {
+        trickBox.classList.remove('hidden');
+        document.getElementById('reader-trick-text').textContent = lesson.trick;
+      } else {
+        trickBox.classList.add('hidden');
       }
 
-      const priorityMap = {
-        high: '<span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-400 text-[10px] font-bold">ಮುಖ್ಯ</span>',
-        medium: '<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-400 text-[10px] font-bold">ಮಧ್ಯಮ</span>',
-        low: '<span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400 text-[10px] font-bold">ಸಾಮಾನ್ಯ</span>'
+      const body = document.getElementById('reader-body');
+      body.textContent = lesson.content;
+      body.style.fontSize = `${state.fontSize || 16}px`;
+
+      renderCheckpoints(lesson);
+
+      const scrollEl = document.getElementById('reader-scroll');
+      scrollEl.scrollTop = 0;
+      const pct = lesson.completed ? 100 : (lesson.progress || 0);
+      document.getElementById('reader-progress-bar').style.width = `${pct}%`;
+      document.getElementById('reader-percent').textContent = `${pct}% ಓದಲಾಗಿದೆ`;
+
+      document.getElementById('reader-view').classList.remove('hidden');
+    }
+
+    function renderCheckpoints(lesson) {
+      const list = document.getElementById('checkpoints-list');
+      if (!lesson.checkpoints || !lesson.checkpoints.length) {
+        lesson.checkpoints = [
+          { text: 'ಈ ಪಾಠವನ್ನು ಸಂಪೂರ್ಣವಾಗಿ ಓದಿದ್ದೇನೆ', done: !!lesson.completed },
+          { text: 'ಪ್ರಮುಖ ಅಂಶಗಳನ್ನು ನೋಟ್ ಮಾಡಿಕೊಂಡಿದ್ದೇನೆ', done: !!lesson.completed }
+        ];
+      }
+      list.innerHTML = lesson.checkpoints.map((cp, idx) => `
+        <label class="flex items-start gap-2.5 text-sm cursor-pointer">
+          <input type="checkbox" ${cp.done ? 'checked' : ''} onchange="toggleCheckpoint(${idx}, this.checked)" class="mt-1 w-4 h-4 accent-emerald-600 rounded" />
+          <span class="${cp.done ? 'line-through text-slate-400' : ''}">${escapeHtml(cp.text)}</span>
+        </label>
+      `).join('');
+    }
+
+    function toggleCheckpoint(idx, checked) {
+      const lesson = state.lessons.find(l => l.id === currentLessonId);
+      if (!lesson) return;
+      lesson.checkpoints[idx].done = checked;
+      saveState();
+      renderCheckpoints(lesson);
+    }
+
+    function closeReader() {
+      document.getElementById('reader-view').classList.add('hidden');
+      currentLessonId = null;
+      renderHome();
+      renderLessons();
+    }
+
+    function updateScrollProgress() {
+      const el = document.getElementById('reader-scroll');
+      const maxScroll = el.scrollHeight - el.clientHeight;
+      if (maxScroll <= 0) return;
+      const pct = Math.min(100, Math.round((el.scrollTop / maxScroll) * 100));
+      document.getElementById('reader-progress-bar').style.width = `${pct}%`;
+      document.getElementById('reader-percent').textContent = `${pct}% ಓದಲಾಗಿದೆ`;
+
+      const lesson = state.lessons.find(l => l.id === currentLessonId);
+      if (lesson && pct > (lesson.progress || 0)) {
+        lesson.progress = pct;
+        if (pct >= 98) lesson.completed = true;
+        saveState();
+      }
+    }
+
+    function adjustFontSize(delta) {
+      state.fontSize = Math.min(24, Math.max(13, (state.fontSize || 16) + delta));
+      document.getElementById('reader-body').style.fontSize = `${state.fontSize}px`;
+      saveState();
+    }
+
+    function resetLessonRead() {
+      const lesson = state.lessons.find(l => l.id === currentLessonId);
+      if (!lesson) return;
+      lesson.progress = 0;
+      lesson.completed = false;
+      (lesson.checkpoints || []).forEach(c => c.done = false);
+      saveState();
+      document.getElementById('reader-scroll').scrollTop = 0;
+      document.getElementById('reader-progress-bar').style.width = '0%';
+      document.getElementById('reader-percent').textContent = '0% ಓದಲಾಗಿದೆ';
+      renderCheckpoints(lesson);
+      showToast('ಮತ್ತೆ ಓದಲು ಸಿದ್ಧವಾಗಿದೆ');
+    }
+
+    function markLessonComplete() {
+      const lesson = state.lessons.find(l => l.id === currentLessonId);
+      if (!lesson) return;
+      lesson.progress = 100;
+      lesson.completed = true;
+      (lesson.checkpoints || []).forEach(c => c.done = true);
+      saveState();
+      document.getElementById('reader-progress-bar').style.width = '100%';
+      document.getElementById('reader-percent').textContent = '100% ಓದಲಾಗಿದೆ';
+      renderCheckpoints(lesson);
+      showToast('ಅಭಿನಂದನೆಗಳು! ಪಾಠ ಪೂರ್ಣಗೊಂಡಿದೆ ✓');
+    }
+
+    function deleteCurrentLesson() {
+      if (!currentLessonId) return;
+      state.lessons = state.lessons.filter(l => l.id !== currentLessonId);
+      saveState();
+      closeReader();
+      showToast('ಪಾಠ ಅಳಿಸಲಾಗಿದೆ');
+    }
+
+    // Add New Lesson Form
+    function saveNewLesson(e) {
+      e.preventDefault();
+      const title = document.getElementById('add-title').value.trim();
+      const category = document.getElementById('add-category').value;
+      const importance = document.getElementById('add-importance').value;
+      const trick = document.getElementById('add-trick').value.trim();
+      const content = document.getElementById('add-content').value.trim();
+
+      if (!title || !content) return;
+
+      const newLesson = {
+        id: 'l-' + Date.now(),
+        title,
+        category,
+        importance,
+        trick,
+        content,
+        progress: 0,
+        completed: false,
+        checkpoints: [
+          { text: 'ಪೂರ್ಣ ನೋಟ್ಸ್ ಓದಿದ್ದೇನೆ', done: false },
+          { text: 'ಪುನರಾವರ್ತನೆ (Revision) ಮಾಡಿದ್ದೇನೆ', done: false }
+        ]
       };
 
-      list.innerHTML = filtered.map(t => {
-        const subj = getSubjectMeta(t.subject);
-        return `
-          <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 border border-slate-200/80 dark:border-slate-800 shadow-sm flex items-start gap-3 transition-opacity ${t.completed ? 'opacity-65' : ''}">
-            <input type="checkbox" ${t.completed ? 'checked' : ''} onchange="toggleTask('${t.id}')" class="mt-1 w-5 h-5 rounded-md accent-indigo-600 cursor-pointer shrink-0" />
-            <div class="flex-1 min-w-0">
-              <p class="text-sm font-medium text-slate-800 dark:text-slate-100 leading-snug ${t.completed ? 'line-through text-slate-400 dark:text-slate-500' : ''}">${t.title}</p>
-              <div class="flex items-center gap-1.5 mt-1.5 flex-wrap">
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${subj.color}">${subj.name.split(' ')[0]}</span>
-                ${priorityMap[t.priority] || ''}
-              </div>
-            </div>
-            <button onclick="deleteTask('${t.id}')" class="p-1.5 text-slate-400 hover:text-rose-500 transition-colors shrink-0" title="Delete">
-              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-              </svg>
-            </button>
-          </div>
-        `;
-      }).join('');
+      state.lessons.unshift(newLesson);
+      saveState();
+
+      e.target.reset();
+      showToast('ಹೊಸ ಪಾಠ ಯಶಸ್ವಿಯಾಗಿ ಉಳಿಸಲಾಗಿದೆ! ✅');
+      switchTab('lessons');
     }
 
-    // ==================== TAB 2: PDF & NOTES LINKS ====================
-    document.getElementById('linkForm').addEventListener('submit', e => {
-      e.preventDefault();
-      const title = document.getElementById('linkTitleInput').value.trim();
-      const url = document.getElementById('linkUrlInput').value.trim();
-      const subject = document.getElementById('linkSubjectSelect').value;
-      const remark = document.getElementById('linkRemarkInput').value.trim();
-      if (!title || !url) return;
-      state.links.unshift({ id: 'l_' + Date.now(), title, url, subject, remark });
-      document.getElementById('linkForm').reset();
-      saveState();
-      renderLinks();
-      showToast('ಲಿಂಕ್ ಉಳಿಸಲಾಗಿದೆ!');
-    });
+    // Flashcards / Quiz
+    function renderFlashcard() {
+      const area = document.getElementById('flashcard-area');
+      const cardEl = document.getElementById('flashcard');
+      cardEl.classList.remove('flipped');
 
-    document.getElementById('linkSearchInput').addEventListener('input', renderLinks);
-
-    function deleteLink(id) {
-      state.links = state.links.filter(l => l.id !== id);
-      saveState();
-      renderLinks();
-      showToast('ಲಿಂಕ್ ಅಳಿಸಲಾಗಿದೆ');
-    }
-
-    function renderLinks() {
-      const q = document.getElementById('linkSearchInput').value.toLowerCase().trim();
-      let filtered = state.links;
-      if (currentLinkSubjectFilter !== 'all') filtered = filtered.filter(l => l.subject === currentLinkSubjectFilter);
-      if (q) filtered = filtered.filter(l => l.title.toLowerCase().includes(q) || (l.remark || '').toLowerCase().includes(q));
-
-      const container = document.getElementById('linksList');
-      if (filtered.length === 0) {
-        container.innerHTML = `<div class="bg-white dark:bg-slate-900 rounded-2xl p-6 text-center text-xs text-slate-400 border border-dashed border-slate-200 dark:border-slate-800">ಯಾವುದೇ ನೋಟ್ಸ್/PDF ಲಿಂಕ್ಸ್ ಕಂಡುಬಂದಿಲ್ಲ</div>`;
+      if (!state.flashcards.length) {
+        document.getElementById('card-counter').textContent = '0 / 0';
+        document.getElementById('card-question').textContent = 'ಇನ್ನೂ ಯಾವುದೇ ಕಾರ್ಡ್ ಇಲ್ಲ. ಕೆಳಗೆ ಸೇರಿಸಿ!';
+        document.getElementById('card-answer').textContent = '---';
         return;
       }
 
-      container.innerHTML = filtered.map(l => {
-        const subj = getSubjectMeta(l.subject);
-        return `
-          <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 border border-slate-200/80 dark:border-slate-800 shadow-sm flex items-start justify-between gap-3">
-            <div class="min-w-0 flex-1">
-              <div class="flex items-center gap-1.5 mb-1">
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${subj.color}">${subj.name.split(' ')[0]}</span>
-              </div>
-              <a href="${l.url}" target="_blank" rel="noopener noreferrer" class="text-sm font-bold text-indigo-600 dark:text-indigo-400 hover:underline leading-snug block truncate">
-                ${l.title} ↗
-              </a>
-              ${l.remark ? `<p class="text-xs text-slate-500 dark:text-slate-400 mt-1">${l.remark}</p>` : ''}
-            </div>
-            <button onclick="deleteLink('${l.id}')" class="p-1.5 text-slate-400 hover:text-rose-500 shrink-0" title="Delete">
-              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-              </svg>
-            </button>
-          </div>
-        `;
-      }).join('');
+      if (currentCardIndex >= state.flashcards.length) currentCardIndex = 0;
+      if (currentCardIndex < 0) currentCardIndex = state.flashcards.length - 1;
+
+      const card = state.flashcards[currentCardIndex];
+      document.getElementById('card-counter').textContent = `ಕಾರ್ಡ್ ${currentCardIndex + 1} / ${state.flashcards.length}`;
+      document.getElementById('card-question').textContent = card.q;
+      document.getElementById('card-answer').textContent = card.a;
     }
 
-    // ==================== TAB 3: POMODORO TIMER ====================
-    const RING_CIRCUMFERENCE = 2 * Math.PI * 98; // ~615.75
-    let timerMode = 'focus'; // 'focus' | 'short' | 'long'
-    let timerRunning = false;
-    let timerInterval = null;
-    let timerTotalSeconds = 25 * 60;
-    let timerRemainingSeconds = 25 * 60;
-
-    function playChime() {
-      try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const now = ctx.currentTime;
-        [523.25, 659.25, 783.99].forEach((freq, i) => {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = 'sine';
-          osc.frequency.value = freq;
-          gain.gain.setValueAtTime(0.001, now + i * 0.2);
-          gain.gain.exponentialRampToValueAtTime(0.18, now + i * 0.2 + 0.05);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.2 + 0.6);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(now + i * 0.2);
-          osc.stop(now + i * 0.2 + 0.65);
-        });
-      } catch (e) {}
+    function nextCard() {
+      currentCardIndex++;
+      renderFlashcard();
     }
 
-    function updateTimerUI() {
-      const m = Math.floor(timerRemainingSeconds / 60).toString().padStart(2, '0');
-      const s = (timerRemainingSeconds % 60).toString().padStart(2, '0');
-      document.getElementById('timerDisplay').textContent = `${m}:${s}`;
-      const progress = 1 - (timerRemainingSeconds / timerTotalSeconds);
-      document.getElementById('timerRing').style.strokeDashoffset = RING_CIRCUMFERENCE * progress;
-
-      document.getElementById('timerSessionsToday').textContent = state.timer.sessionsToday || 0;
-      document.getElementById('timerMinutesToday').textContent = state.timer.minutesToday || 0;
-      document.getElementById('customFocusMin').value = state.timer.focusMin;
-      document.getElementById('customShortMin').value = state.timer.shortMin;
-      document.getElementById('customLongMin').value = state.timer.longMin;
+    function prevCard() {
+      currentCardIndex--;
+      renderFlashcard();
     }
 
-    function setTimerMode(mode) {
-      timerMode = mode;
-      pauseTimer();
-      const mins = mode === 'focus' ? state.timer.focusMin : (mode === 'short' ? state.timer.shortMin : state.timer.longMin);
-      timerTotalSeconds = mins * 60;
-      timerRemainingSeconds = timerTotalSeconds;
-      document.getElementById('timerModeLabel').textContent = mode === 'focus' ? 'ಏಕಾಗ್ರತೆಯ ಸಮಯ' : (mode === 'short' ? 'ಚಿಕ್ಕ ವಿರಾಮ' : 'ದೊಡ್ಡ ವಿರಾಮ');
-
-      document.querySelectorAll('.timer-mode-btn').forEach(btn => {
-        if (btn.getAttribute('data-mode') === mode) {
-          btn.className = 'timer-mode-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-sm transition-all';
-        } else {
-          btn.className = 'timer-mode-btn px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-400 transition-all';
-        }
-      });
-      updateTimerUI();
-    }
-
-    document.querySelectorAll('.timer-mode-btn').forEach(btn => {
-      btn.addEventListener('click', () => setTimerMode(btn.getAttribute('data-mode')));
-    });
-
-    function toggleTimer() {
-      if (timerRunning) {
-        pauseTimer();
-      } else {
-        timerRunning = true;
-        document.getElementById('timerStartBtn').textContent = 'ನಿಲ್ಲಿಸಿ (Pause)';
-        timerInterval = setInterval(() => {
-          if (timerRemainingSeconds > 0) {
-            timerRemainingSeconds--;
-            updateTimerUI();
-          } else {
-            pauseTimer();
-            playChime();
-            if (timerMode === 'focus') {
-              state.timer.sessionsToday += 1;
-              state.timer.minutesToday += state.timer.focusMin;
-              state.timer.lastTimerDate = getTodayStr();
-              recordStudyActivity();
-              saveState();
-              showToast('ಒಂದು ಫೋಕಸ್ ಸೆಷನ್ ಪೂರ್ಣಗೊಂಡಿದೆ! 🎉');
-            } else {
-              showToast('ವಿರಾಮ ಮುಗಿಯಿತು! ಮತ್ತೆ ಓದೋಣ.');
-            }
-            resetTimer();
-          }
-        }, 1000);
-      }
-    }
-
-    function pauseTimer() {
-      timerRunning = false;
-      clearInterval(timerInterval);
-      document.getElementById('timerStartBtn').textContent = 'ಪ್ರಾರಂಭಿಸಿ (Start)';
-    }
-
-    function resetTimer() {
-      pauseTimer();
-      const mins = timerMode === 'focus' ? state.timer.focusMin : (timerMode === 'short' ? state.timer.shortMin : state.timer.longMin);
-      timerTotalSeconds = mins * 60;
-      timerRemainingSeconds = timerTotalSeconds;
-      updateTimerUI();
-    }
-
-    function updateCustomDurations() {
-      state.timer.focusMin = Math.max(1, parseInt(document.getElementById('customFocusMin').value) || 25);
-      state.timer.shortMin = Math.max(1, parseInt(document.getElementById('customShortMin').value) || 5);
-      state.timer.longMin = Math.max(1, parseInt(document.getElementById('customLongMin').value) || 15);
-      saveState();
-      resetTimer();
-    }
-
-    // ==================== TAB 4: SPACED-REPETITION FLASHCARDS ====================
-    let isCardFlipped = false;
-    let currentCard = null;
-
-    function getDueCards() {
-      const deck = document.getElementById('fcDeckSelect').value;
-      const now = Date.now();
-      return state.flashcards.filter(c => (deck === 'all' || c.subject === deck) && c.nextReview <= now);
-    }
-
-    function renderFlashcards() {
-      const due = getDueCards();
-      document.getElementById('fcDueCount').textContent = due.length;
-
-      const stage = document.getElementById('fcStage');
-      const empty = document.getElementById('fcEmptyState');
-      const inner = document.getElementById('fcCardInner');
-      const ratingBtns = document.getElementById('fcRatingButtons');
-
-      isCardFlipped = false;
-      inner.classList.remove('rotate-y-180');
-      ratingBtns.classList.add('opacity-40', 'pointer-events-none');
-
-      if (due.length === 0) {
-        currentCard = null;
-        stage.classList.add('hidden');
-        empty.classList.remove('hidden');
+    function addFlashcard() {
+      const q = document.getElementById('new-card-q').value.trim();
+      const a = document.getElementById('new-card-a').value.trim();
+      if (!q || !a) {
+        showToast('ಪ್ರಶ್ನೆ ಮತ್ತು ಉತ್ತರ ಎರಡನ್ನೂ ಬರೆಯಿರಿ');
         return;
       }
-
-      currentCard = due[0];
-      stage.classList.remove('hidden');
-      empty.classList.add('hidden');
-
-      const subj = getSubjectMeta(currentCard.subject);
-      document.getElementById('fcCardSubject').textContent = subj.name.split(' ')[0];
-      document.getElementById('fcCardFront').textContent = currentCard.front;
-      document.getElementById('fcCardBack').textContent = currentCard.back;
-    }
-
-    function flipFlashcard() {
-      if (!currentCard) return;
-      isCardFlipped = !isCardFlipped;
-      const inner = document.getElementById('fcCardInner');
-      const ratingBtns = document.getElementById('fcRatingButtons');
-      if (isCardFlipped) {
-        inner.classList.add('rotate-y-180');
-        ratingBtns.classList.remove('opacity-40', 'pointer-events-none');
-      } else {
-        inner.classList.remove('rotate-y-180');
-        ratingBtns.classList.add('opacity-40', 'pointer-events-none');
-      }
-    }
-
-    function rateFlashcard(rating) {
-      if (!currentCard) return;
-      const intervals = [
-        60 * 1000,                // Again: 1 min
-        1 * 24 * 60 * 60 * 1000,  // Hard: 1 day
-        3 * 24 * 60 * 60 * 1000,  // Good: 3 days
-        7 * 24 * 60 * 60 * 1000   // Easy: 7 days
-      ];
-      currentCard.nextReview = Date.now() + (intervals[rating] || intervals[2]);
-      recordStudyActivity();
+      state.flashcards.push({ q, a });
+      currentCardIndex = state.flashcards.length - 1;
       saveState();
-      renderFlashcards();
+      document.getElementById('new-card-q').value = '';
+      document.getElementById('new-card-a').value = '';
+      renderFlashcard();
+      showToast('ಹೊಸ ಫ್ಲ್ಯಾಶ್‌ಕಾರ್ಡ್ ಸೇರಿಸಲಾಗಿದೆ!');
     }
 
-    function deleteCurrentFlashcard() {
-      if (!currentCard) return;
-      state.flashcards = state.flashcards.filter(c => c.id !== currentCard.id);
+    function deleteCurrentCard() {
+      if (!state.flashcards.length) return;
+      state.flashcards.splice(currentCardIndex, 1);
       saveState();
-      renderFlashcards();
+      renderFlashcard();
       showToast('ಕಾರ್ಡ್ ಅಳಿಸಲಾಗಿದೆ');
     }
 
-    function openAddCardModal() {
-      document.getElementById('addCardModal').classList.remove('hidden');
-      document.getElementById('addCardModal').classList.add('flex');
-    }
-
-    function closeAddCardModal() {
-      document.getElementById('addCardModal').classList.add('hidden');
-      document.getElementById('addCardModal').classList.remove('flex');
-    }
-
-    document.getElementById('fcForm').addEventListener('submit', e => {
-      e.preventDefault();
-      const subject = document.getElementById('fcSubjectInput').value;
-      const front = document.getElementById('fcFrontInput').value.trim();
-      const back = document.getElementById('fcBackInput').value.trim();
-      if (!front || !back) return;
-      state.flashcards.unshift({
-        id: 'f_' + Date.now(),
-        subject,
-        front,
-        back,
-        nextReview: Date.now() - 1000
-      });
-      document.getElementById('fcForm').reset();
-      saveState();
-      closeAddCardModal();
-      renderFlashcards();
-      showToast('ಹೊಸ ಫ್ಲ್ಯಾಶ್‌ಕಾರ್ಡ್ ಸೇರಿಸಲಾಗಿದೆ!');
-    });
-
-    // ==================== SETTINGS & BACKUP MODAL ====================
-    function openSettingsModal() {
-      document.getElementById('settingsModal').classList.remove('hidden');
-      document.getElementById('settingsModal').classList.add('flex');
-    }
-
-    function closeSettingsModal() {
-      document.getElementById('settingsModal').classList.add('hidden');
-      document.getElementById('settingsModal').classList.remove('flex');
-    }
-
-    function exportData() {
-      const dataStr = JSON.stringify(state, null, 2);
-      const blob = new Blob([dataStr], { type: 'application/json' });
+    // JSON Export & Import
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `study-tracker-backup-${getTodayStr()}.json`;
+      a.download = `mission65-kannada-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
       a.click();
+      document.body.removeChild(a);
       URL.revokeObjectURL(url);
       showToast('ಬ್ಯಾಕಪ್ ಡೌನ್‌ಲೋಡ್ ಆಗಿದೆ!');
     }
 
-    function importData(event) {
+    function importBackup(event) {
       const file = event.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = e => {
+      reader.onload = function(e) {
         try {
-          const imported = JSON.parse(e.target.result);
-          if (imported && Array.isArray(imported.tasks)) {
-            state = imported;
+          const parsed = JSON.parse(e.target.result);
+          if (parsed && Array.isArray(parsed.lessons)) {
+            state = parsed;
             saveState();
-            initApp();
-            closeSettingsModal();
-            showToast('ಡೇಟಾ ಯಶಸ್ವಿಯಾಗಿ ಮರುಸ್ಥಾಪಿಸಲಾಗಿದೆ!');
+            applyTheme();
+            renderHome();
+            renderLessons();
+            showToast('ಬ್ಯಾಕಪ್ ಯಶಸ್ವಿಯಾಗಿ ಮರುಸ್ಥಾಪಿಸಲಾಗಿದೆ! ✅');
           } else {
             showToast('ತಪ್ಪಾದ ಬ್ಯಾಕಪ್ ಫೈಲ್');
           }
@@ -1101,26 +890,17 @@
       reader.readAsText(file);
     }
 
-    function confirmResetData() {
-      state = getDefaultState();
-      saveState();
-      initApp();
-      closeSettingsModal();
-      showToast('ಡೆಮೋ ಡೇಟಾ ಮರುಹೊಂದಿಸಲಾಗಿದೆ');
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, s => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[s]));
     }
 
-    // ==================== INITIALIZATION ====================
-    function initApp() {
-      applyTheme();
-      populateSubjectSelects();
-      updateStreakUI();
-      renderTasks();
-      renderLinks();
-      setTimerMode('focus');
-      renderFlashcards();
-    }
-
-    window.addEventListener('DOMContentLoaded', initApp);
+    // Initialize App
+    applyTheme();
+    renderHome();
+    renderLessons();
+    renderFlashcard();
   </script>
 </body>
 </html>
